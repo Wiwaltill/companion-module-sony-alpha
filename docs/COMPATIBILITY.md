@@ -22,6 +22,8 @@
 
 ## Variables
 
+Variables ending in `_raw` are hidden by default. Enable **Show raw variables (\_raw)** per connection to expose them. Existing references require this option after upgrading.
+
 All camera-derived fields are experimental on ILCE-7M4 only. Other models are rejected. Use $(sony1:recording_status) for example.
 
 | ID                                                                                             | Type and unit or values                          | On loss                      |

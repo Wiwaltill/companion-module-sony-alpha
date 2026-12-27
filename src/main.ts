@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from 'node:util'
 import { duration, RecordingTimer, type TimerValues } from './timer.js'
 import {
 	InstanceBase,
@@ -15,6 +16,7 @@ type Config = Options & {
 	username: string
 	fingerprint: string
 	debug: boolean
+	showRaw?: boolean
 }
 type Secrets = { password: string }
 type Action = Command | 'connect' | 'disconnect' | 'reconnect' | 'refresh'
@@ -95,10 +97,15 @@ const status = {
 	connected: InstanceStatus.Ok,
 	error: InstanceStatus.ConnectionFailure,
 }
+function visibleVariables<T extends Record<keyof Variables, unknown>>(entries: T, config: Config): Partial<T> {
+	if (config.showRaw) return entries
+	return Object.fromEntries(Object.entries(entries).filter(([key]) => !key.endsWith('_raw'))) as Partial<T>
+}
 export const UpgradeScripts = []
 export default class Sony extends InstanceBase<Schema> {
 	private session?: Controller
 	private config!: Config
+	private sessionPassword?: string
 	private readonly timer = new RecordingTimer((values) => this.setVariableValues(values))
 	private previous = ''
 	private logged = 0
@@ -134,6 +141,7 @@ export default class Sony extends InstanceBase<Schema> {
 				],
 			},
 			{ type: 'checkbox', id: 'auto', label: 'Auto reconnect', width: 6, default: true },
+			{ type: 'checkbox', id: 'showRaw', label: 'Show raw variables (_raw)', width: 6, default: false },
 			{ type: 'checkbox', id: 'debug', label: 'Log status changes', width: 6, default: false },
 			numeric('retry', 'Initial retry (ms)', 2000, 1000, 60000),
 			numeric('poll', 'Poll interval (ms)', 1000, 500, 5000),
@@ -145,10 +153,24 @@ export default class Sony extends InstanceBase<Schema> {
 		await this.configUpdated(config, secrets)
 	}
 	async configUpdated(config: Config, secrets: Secrets): Promise<void> {
+		const password = secrets?.password
+		const visibilityChanged = !!this.config?.showRaw !== !!config.showRaw
+		if (
+			this.session &&
+			visibilityChanged &&
+			password === this.sessionPassword &&
+			isDeepStrictEqual({ ...this.config, showRaw: config.showRaw }, { ...config, showRaw: config.showRaw })
+		) {
+			this.config = config
+			this.variableDefinitions(config)
+			this.render()
+			return
+		}
 		this.session?.disconnect()
 		this.session = undefined
+		this.sessionPassword = undefined
+		if (!this.config || visibilityChanged) this.variableDefinitions(config)
 		this.config = config
-		const password = secrets?.password
 		const body = (config.fingerprint ?? '')
 			.trim()
 			.replace(/^SHA256:/, '')
@@ -176,6 +198,7 @@ export default class Sony extends InstanceBase<Schema> {
 				const id = field.id as 'poll' | 'retry' | 'timeout'
 				if (!Number.isFinite(opts[id]) || opts[id] < field.min || opts[id] > field.max) opts[id] = Number(field.default)
 			}
+		this.sessionPassword = password
 		this.session = new Controller(
 			opts,
 			() => new Camera({ ...config, password }),
@@ -186,6 +209,7 @@ export default class Sony extends InstanceBase<Schema> {
 	async destroy(): Promise<void> {
 		this.session?.disconnect()
 		this.session = undefined
+		this.sessionPassword = undefined
 	}
 	private get monitoredSlot() {
 		if (this.config?.monitorSlot === 'auto') return this.session?.snapshot?.slot
@@ -251,7 +275,7 @@ export default class Sony extends InstanceBase<Schema> {
 			battery: s?.snapshot?.battery ?? 'unknown',
 			recording_raw: s?.snapshot?.raw ?? 'unknown',
 		}
-		this.setVariableValues(values)
+		this.setVariableValues(visibleVariables(values, this.config))
 		const key = [state, recording, error, s?.pending].join(' ')
 		if (key !== this.previous) {
 			this.previous = key
@@ -355,6 +379,9 @@ export default class Sony extends InstanceBase<Schema> {
 				callback: (e) => (this.session?.snapshot?.battery ?? Infinity) < e.options.threshold,
 			},
 		})
+		this.presets()
+	}
+	private variableDefinitions(config: Config): void {
 		const names: Record<keyof Variables, string> = {
 			connected: 'Connected',
 			connection_status: 'Connection status',
@@ -394,12 +421,11 @@ export default class Sony extends InstanceBase<Schema> {
 			recording_raw: 'Raw D21D',
 		}
 		this.setVariableDefinitions(
-			Object.fromEntries(Object.entries(names).map(([id, name]) => [id, { name }])) as Record<
+			Object.fromEntries(Object.entries(visibleVariables(names, config)).map(([id, name]) => [id, { name }])) as Record<
 				keyof Variables,
 				{ name: string }
 			>,
 		)
-		this.presets()
 	}
 	private presets() {
 		const presets: CompanionPresetDefinitions<Schema> = {}

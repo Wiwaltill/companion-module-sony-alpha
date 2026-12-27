@@ -30,6 +30,20 @@ test('Companion definitions, feedback values, configuration replacement and shut
 	const instance = new Sony(context)
 	await instance.init({ name: 'Left' }, true, {})
 	assert.equal(instance.getConfigFields().find((f) => f.id === 'password').type, 'secret-text')
+	const rawKeys = (obj) =>
+		Object.keys(obj)
+			.filter((k) => k.endsWith('_raw'))
+			.sort()
+	const expected = ['battery_level_raw', 'movie_slot_raw', 'power_source_raw', 'recording_raw', 'temperature_raw']
+	assert.equal(instance.getConfigFields().find((f) => f.id === 'showRaw').default, false)
+	assert.deepEqual(rawKeys(context.variables), [])
+	assert.deepEqual(rawKeys(context.values), [])
+	await instance.configUpdated({ name: 'Left', showRaw: true }, {})
+	assert.deepEqual(rawKeys(context.variables), expected)
+	assert.deepEqual(rawKeys(context.values), expected)
+	await instance.configUpdated({ name: 'Left', showRaw: false }, {})
+	assert.deepEqual(rawKeys(context.variables), [])
+	assert.deepEqual(rawKeys(context.values), [])
 	assert.equal(context.values.recording, 'unknown')
 	assert.equal(context.values.recording_time, 'unknown')
 	for (const id of ['timer', 'smart']) {
@@ -83,10 +97,11 @@ test('5.1.0 host wrapper accepts the presets and secret field', async () => {
 if (!process.env.TEST_PACKAGE)
 	test('selected card, warning boundaries and invalidation on disconnect', async (t) => {
 		const { Camera } = await import('../dist/camera.js')
-		t.mock.method(Camera.prototype, 'open', async () => ({ model: 'ILCE-7M4', canToggle: true }))
+		const open = t.mock.method(Camera.prototype, 'open', async () => ({ model: 'ILCE-7M4', canToggle: true }))
 		let status = {}
 		t.mock.method(Camera.prototype, 'read', async () => ({
 			battery: 19,
+			raw: 0,
 			slot1: 3661,
 			slot2: 540,
 			recording: false,
@@ -116,6 +131,11 @@ if (!process.env.TEST_PACKAGE)
 		const config = { host: 'localhost', username: 'test', fingerprint: 'A'.repeat(43) },
 			secrets = { password: 'fixture' }
 		await instance.init(config, false, secrets)
+		await instance.configUpdated({ ...config, showRaw: true }, secrets)
+		assert.equal(context.values.recording_raw, 0)
+		await instance.configUpdated({ ...config, showRaw: false }, secrets)
+		assert.equal('recording_raw' in context.values, false)
+		assert.equal(open.mock.callCount(), 1)
 		assert.equal(context.values.recording_available, true)
 		await instance.configUpdated({ ...config, fingerprint: 'SHA256:' + config.fingerprint }, secrets)
 		assert.equal(context.values.recording_available, true)

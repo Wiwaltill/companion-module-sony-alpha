@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.8 · 2026-12-27
+
+- Hide raw diagnostic variables by default. Enable Show raw variables (_raw) to keep existing raw references working.
+
 ## 0.1.0-dev.7 · 2026-12-27
 
 - Shorten the SSH fingerprint label. Both input formats remain supported.
