@@ -133,3 +133,25 @@ test('temperature warning stages and unrecognized values', () => {
 		assert.equal(sample.heatRaw, raw)
 	}
 })
+test('ILCE-7M4 power fallback requires a recognized level and absent source', () => {
+	const sample = (level, model = 'ILCE-7M4', source) =>
+		properties(
+			Buffer.concat([
+				long(source === undefined ? 1 : 2),
+				long(0),
+				word(0xd20e),
+				word(2),
+				Buffer.from([0, 2, 0, level, 0]),
+				...(source === undefined ? [] : [word(0xd03a), word(2), Buffer.from([0, 2, 0, source, 0])]),
+			]),
+			model,
+		).power
+	assert.equal(sample(15), 'external')
+	assert.equal(sample(7), 'battery')
+	assert.equal(sample(15, 'other'), undefined)
+	assert.equal(sample(14), undefined)
+	assert.equal(sample(6), undefined)
+	assert.equal(sample(15, 'ILCE-7M4', 2), 'battery')
+	assert.equal(sample(7, 'ILCE-7M4', 1), 'dc')
+	assert.equal(sample(7, 'ILCE-7M4', 99), undefined)
+})

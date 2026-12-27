@@ -25,3 +25,7 @@ Battery and remaining movie time reuse each property snapshot. Decoder, manual s
 ## 0.1.0-dev.4
 
 Added experimental movie routing with optional automatic remaining time selection, supply detection and thermal warnings. All use the existing read-only snapshot. Tests cover synthetic states, missing data, disconnect and warning feedbacks. No hardware validation for these new fields. Collect raw and interpreted readings with and without external power and compare the reported movie slot with the body. Never deliberately overheat equipment.
+
+## 0.1.0-dev.5
+
+Added a provisional ILCE-7M4 power fallback for paired USB-C observations. Check transitions on hardware with the new build and repeat at different battery levels.

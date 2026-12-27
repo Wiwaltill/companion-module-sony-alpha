@@ -11,6 +11,7 @@ export function matches(key: Buffer, pin: string): boolean {
 export class Camera {
 	private readonly client = new ssh.Client()
 	private wire!: Wire
+	private model?: string
 	constructor(
 		private readonly config: Credentials,
 		private readonly port = 22,
@@ -60,10 +61,12 @@ export class Camera {
 				})
 			})
 		this.wire = await channel()
-		return this.wire.initialize(channel)
+		const info = await this.wire.initialize(channel)
+		this.model = info.model
+		return info
 	}
 	async read(): Promise<ReturnType<typeof properties>> {
-		return properties(await this.wire.transaction(0x9209, [0]))
+		return properties(await this.wire.transaction(0x9209, [0]), this.model)
 	}
 	async toggle(): Promise<void> {
 		for (const state of [2, 1]) await this.wire.transaction(0x9207, [0xd2c8], word(state))

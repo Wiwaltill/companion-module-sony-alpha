@@ -19,3 +19,5 @@ Select a fixed card (default slot 1) or Auto to follow the reported movie destin
 - thermal shows normal, yellow warning or red overheating when the camera exposes a recognized state. Always follow camera warnings. Unknown means monitoring is unavailable.
 
 These three mappings are experimental. A lost connection clears all three.
+
+On ILCE-7M4 a provisional battery indicator mapping can suggest USB-C presence when the source field is absent. Verify on the camera. It cannot confirm charging or power delivery.

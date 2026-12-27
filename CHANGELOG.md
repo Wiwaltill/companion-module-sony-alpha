@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.5 · 2026-12-27
+
+- Add a model-specific USB-C indicator fallback when the camera omits its power source.
+
 ## 0.1.0-dev.4 · 2026-12-27
 
 - Add movie destination, automatic remaining time selection, power and thermal indicators with diagnostic values and three status presets.

@@ -52,3 +52,5 @@ The MIT-licensed [property mapping](https://github.com/mikefsq/ptp/blob/0fe3c685
 - D160 Movie_RecordingMedia with CrRecordingMediaMovie selects slot 1, 2 or simultaneous (257). D15F applies to stills. Destination does not prove a file is being written or that relay transitions are reported.
 - D03A PowerSource reports DC, battery or PoE. D20E BatteryLevel has explicit SDK supply indicators 65536–65541. Smaller battery bar counts alone cannot rule out external power. Some bodies expose only an 8-bit D20E, which cannot carry these SDK values. D150 is a preference. No charging or connected-cable inference.
 - D251 DeviceOverheatingState uses SDK stages 0, 1, 2. The public alpha2go a6700 sample contains D251=0 and D20E=6, with no D160 or D03A. No Celsius reading or firmware-specific trip point inferred.
+
+An operator comparison on one ILCE-7M4 showed D20E 15 with USB-C connected and 7 disconnected at the same indicated charge. Use only these two observations when D03A is absent. This is a connection indicator, not proof of charging, delivered power or a general bit encoding.

@@ -51,7 +51,10 @@ class Reader {
 		return undefined
 	}
 }
-export function properties(data: Buffer): Telemetry & {
+export function properties(
+	data: Buffer,
+	model?: string,
+): Telemetry & {
 	raw: number | undefined
 	recording: boolean | undefined
 	battery: number | undefined
@@ -86,7 +89,7 @@ export function properties(data: Buffer): Telemetry & {
 		return n !== undefined && n >= 0 && n < 0xffffffff ? n : undefined
 	}
 	return {
-		...telemetry(values),
+		...telemetry(values, model),
 		raw,
 		recording: raw === 1 ? true : raw === 0 ? false : undefined,
 		battery: percent(sonyBattery) ?? percent(standardBattery),
