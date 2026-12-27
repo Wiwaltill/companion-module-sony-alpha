@@ -8,6 +8,7 @@
 | Smart Recording                                         | Module behavior         | Yes                       | Controller timers        | Start, expiry and confirmed stop passed    |
 | Repeated Start and Stop                                 | Module behavior         | Yes                       | Controller tests         | Passed at 3 s and in rapid bursts of three |
 | Disable and re-enable connection during recording       | Module lifecycle        | Yes                       | Controller tests         | Continuous recording, REC restored         |
+| MacBook Wi-Fi off for 15 seconds during recording       | Auto reconnect          | Yes                       | Controller tests         | Continuous recording, REC auto-restored    |
 | Two bodies                                              | Independent connections | Yes                       | Two clients              | Unknown                                    |
 | Battery                                                 | PTP 5001                | Conditional               | Decoder                  | Unknown                                    |
 | USB, Ethernet, legacy pairing                           | Outside target          | Unsupported               | None                     | None                                       |
