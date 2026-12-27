@@ -20,4 +20,4 @@ Next verify clip integrity and a second body independently before grouped operat
 
 ## 0.1.0-dev.3
 
-Battery and remaining movie time reuse each property snapshot. Decoder, manual slot selection, thresholds and disconnect behavior passed automated checks. The operator confirmed that Companion matched the display of one ILCE-7M4 at 91% battery, 07:15:47 remaining on slot 1 and 04:56:21 on slot 2. Changes during recording and warning thresholds still need hardware tests. Second camera unavailable.
+Battery and remaining movie time reuse each property snapshot. Decoder, manual slot selection, thresholds and disconnect behavior passed automated checks. The operator confirmed that Companion matched the display of one ILCE-7M4 at 91% battery, 07:15:47 remaining on slot 1 and 04:56:21 on slot 2. The operator confirmed that remaining time updated continuously during recording. Warning thresholds still need hardware tests. Second camera unavailable.

@@ -11,7 +11,7 @@
 | MacBook Wi-Fi off for 15 seconds during recording       | Auto reconnect          | Yes                       | Controller tests           | Continuous recording, REC auto-restored    |
 | Two bodies                                              | Independent connections | Yes                       | Two clients                | Unknown                                    |
 | Battery                                                 | D218 or 5001            | Conditional               | Decoder                    | Display matched at 91%                     |
-| Remaining time                                          | D24A and D258           | Experimental              | Decoder and feedback tests | Both slots matched the display             |
+| Remaining time                                          | D24A and D258           | Experimental              | Decoder and feedback tests | Both slots matched. Live updates confirmed |
 | USB, Ethernet, legacy pairing                           | Outside target          | Unsupported               | None                       | None                                       |
 | Other bodies, lens control, storage, timer, temperature | Model dependent         | Unsupported               | None                       | None                                       |
 
