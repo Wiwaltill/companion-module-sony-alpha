@@ -6,7 +6,7 @@
 | ILCE-7M4 via AP                                   | Sony remote shooting    | Experimental SSH + PTP/IP | Local SSH fixture          | One body passed                            |
 | Status and movie control                          | Cross-model evidence    | Gated                     | Synthetic and controller   | Manual status and remote start/stop passed |
 | Smart Recording                                   | Module behavior         | Yes                       | Controller timers          | Start, expiry and confirmed stop passed    |
-| Recording timer                                   | Local estimate          | Yes                       | Timer and module tests     | Pending                                    |
+| Recording timer                                   | Local estimate          | Yes                       | Timer and module tests     | Start, counting and reset on stop passed   |
 | Repeated Start and Stop                           | Module behavior         | Yes                       | Controller tests           | Passed at 3 s and in rapid bursts of three |
 | Disable and re-enable connection during recording | Module lifecycle        | Yes                       | Controller tests           | Continuous recording, REC restored         |
 | MacBook Wi-Fi off for 15 seconds during recording | Auto reconnect          | Yes                       | Controller tests           | Continuous recording, REC auto-restored    |

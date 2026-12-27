@@ -34,4 +34,4 @@ The operator confirmed that active_card_slot followed a manual change of movie d
 
 ## 0.1.0-dev.6
 
-Added a local recording estimate to smart and timer presets. No verified camera clock for clip duration found. Timer tests cover independent instances, repeated samples, time jumps, unknown states and reconnect. Real Stream Deck rendering and timing remain to be checked. Re-add presets to update existing layouts.
+Added a local recording estimate to smart and timer presets. No verified camera clock for clip duration found. Timer tests cover independent instances, repeated samples, time jumps, unknown states and reconnect. The operator confirmed on one ILCE-7M4 that the timer advanced during recording and reset to 00:00:00 on stop. Accuracy against clip duration and physical Stream Deck rendering remain unverified. Re-add presets to update existing layouts.
