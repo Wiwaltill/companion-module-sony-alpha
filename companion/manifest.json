@@ -1,0 +1,18 @@
+{
+	"$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
+	"type": "connection",
+	"id": "sony-alpha",
+	"name": "Sony Alpha",
+	"shortname": "Sony Alpha",
+	"description": "Experimental authenticated Wi-Fi recording control for ILCE-7M4",
+	"version": "0.0.0",
+	"license": "MIT",
+	"repository": "git+https://github.com/Wiwaltill/companion-module-sony-alpha.git",
+	"bugs": "https://github.com/Wiwaltill/companion-module-sony-alpha/issues",
+	"maintainers": [{ "name": "TiLL Esser" }],
+	"runtime": { "type": "node26", "api": "nodejs-ipc", "apiVersion": "0.0.0", "entrypoint": "../dist/main.js" },
+	"legacyIds": [],
+	"manufacturer": "Sony",
+	"products": ["Alpha Cameras"],
+	"keywords": []
+}

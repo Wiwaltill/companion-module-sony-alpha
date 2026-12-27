@@ -1,0 +1,330 @@
+import {
+	InstanceBase,
+	InstanceStatus,
+	type SomeCompanionConfigField,
+	type CompanionPresetDefinitions,
+} from '@companion-module/base'
+import { Camera } from './camera.js'
+import { Controller, type Options, type Command } from './controller.js'
+
+type Config = Options & { host: string; name: string; username: string; fingerprint: string; debug: boolean }
+type Secrets = { password: string }
+type Action = Command | 'connect' | 'disconnect' | 'reconnect' | 'refresh'
+type Variables = {
+	connected: boolean
+	connection_status: string
+	camera_name: string
+	camera_model: string
+	camera_serial: string
+	firmware_version: string
+	ip_address: string
+	last_update: string
+	last_error: string
+	recording: boolean | string
+	recording_status: string
+	recording_available: boolean
+	recording_pending: boolean
+	battery: number | string
+	recording_raw: number | string
+}
+type Flag =
+	| 'connected'
+	| 'disconnected'
+	| 'connecting'
+	| 'ready'
+	| 'active'
+	| 'inactive'
+	| 'unknown'
+	| 'pending'
+	| 'error'
+	| 'confirm'
+	| 'starting'
+	| 'stopping'
+	| 'idle'
+type Schema = {
+	config: Config
+	secrets: Secrets
+	actions: Record<Action, { options: Record<string, never> }>
+	variables: Variables
+	feedbacks: Record<Flag, { type: 'boolean'; options: Record<string, never> }> & {
+		low: { type: 'boolean'; options: { threshold: number } }
+	}
+}
+const red = 0xc80820,
+	orange = 0xc54c00,
+	green = 0x006e43,
+	grey = 0x41444a,
+	dark = 0x191c20
+const status = {
+	offline: InstanceStatus.Disconnected,
+	connecting: InstanceStatus.Connecting,
+	connected: InstanceStatus.Ok,
+	error: InstanceStatus.ConnectionFailure,
+}
+export const UpgradeScripts = []
+export default class Sony extends InstanceBase<Schema> {
+	private session?: Controller
+	private config!: Config
+	private previous = ''
+	private logged = 0
+	constructor(internal: unknown) {
+		super(internal)
+	}
+	getConfigFields(): SomeCompanionConfigField[] {
+		const numeric = (id: string, label: string, value: number, min: number, max: number): SomeCompanionConfigField => ({
+			type: 'number',
+			id,
+			label,
+			width: 4,
+			min,
+			max,
+			default: value,
+		})
+		return [
+			{ type: 'textinput', id: 'host', label: 'Camera IP address or hostname', width: 6 },
+			{ type: 'textinput', id: 'name', label: 'Camera name', width: 6, default: 'Sony Alpha' },
+			{ type: 'textinput', id: 'username', label: 'Access authentication user', width: 6 },
+			{ type: 'secret-text', id: 'password', label: 'Camera password', width: 6 },
+			{ type: 'textinput', id: 'fingerprint', label: 'Camera SSH fingerprint (SHA256:...)', width: 12 },
+			{ type: 'checkbox', id: 'auto', label: 'Auto reconnect', width: 6, default: true },
+			{ type: 'checkbox', id: 'debug', label: 'Log status changes', width: 6, default: false },
+			numeric('retry', 'Initial retry (ms)', 2000, 1000, 60000),
+			numeric('poll', 'Poll interval (ms)', 1000, 500, 5000),
+			numeric('timeout', 'Timeout (ms)', 8000, 2000, 30000),
+			{
+				type: 'checkbox',
+				id: 'enabled',
+				label: 'Enable experimental movie button only after checking manual start AND stop on this camera',
+				width: 12,
+				default: false,
+			},
+		]
+	}
+	async init(config: Config, _first: boolean, secrets: Secrets): Promise<void> {
+		this.definitions()
+		await this.configUpdated(config, secrets)
+	}
+	async configUpdated(config: Config, secrets: Secrets): Promise<void> {
+		this.session?.disconnect()
+		this.session = undefined
+		this.config = config
+		const password = secrets?.password
+		if (
+			!config.host?.trim() ||
+			!config.username ||
+			!password ||
+			!/^SHA256:[A-Za-z0-9+/]{43}=?$/.test(config.fingerprint?.trim() ?? '')
+		) {
+			this.render()
+			this.updateStatus(InstanceStatus.BadConfig, 'Enter host, credentials and camera fingerprint')
+			return
+		}
+		const opts = { ...config }
+		for (const field of this.getConfigFields())
+			if (field.type === 'number') {
+				const id = field.id as 'poll' | 'retry' | 'timeout'
+				if (!Number.isFinite(opts[id]) || opts[id] < field.min || opts[id] > field.max) opts[id] = Number(field.default)
+			}
+		this.session = new Controller(
+			opts,
+			() => new Camera({ ...config, password }),
+			() => this.render(),
+		)
+		await this.session.connect()
+	}
+	async destroy(): Promise<void> {
+		this.session?.disconnect()
+		this.session = undefined
+	}
+	private render() {
+		const s = this.session,
+			info = s?.info,
+			state = s?.state ?? 'offline',
+			r = s?.snapshot?.recording,
+			error = s?.error ?? ''
+		const recording = r === undefined ? 'unknown' : r ? 'active' : 'inactive'
+		const values: Variables = {
+			connected: state === 'connected',
+			connection_status: state,
+			camera_name: this.config.name || 'Sony Alpha',
+			camera_model: info?.model || 'unknown',
+			camera_serial: info?.serial || 'unknown',
+			firmware_version: info?.firmware || 'unknown',
+			ip_address: this.config.host || '',
+			last_update: s?.last || '',
+			last_error: error,
+			recording: r ?? 'unknown',
+			recording_status: recording,
+			recording_available: !!s?.ready,
+			recording_pending: !!s?.pending,
+			battery: s?.snapshot?.battery ?? 'unknown',
+			recording_raw: s?.snapshot?.raw ?? 'unknown',
+		}
+		this.setVariableValues(values)
+		const key = [state, recording, error, s?.pending].join(' ')
+		if (key !== this.previous) {
+			this.previous = key
+			this.updateStatus(
+				/Fingerprint|Authentication/.test(error) ? InstanceStatus.AuthenticationFailure : status[state],
+				error || undefined,
+			)
+			if (error && Date.now() - this.logged > 10000) {
+				this.log('error', error)
+				this.logged = Date.now()
+			} else if (this.config.debug) this.log('debug', key)
+			else if (state === 'connected' && !s?.pending) this.log('info', 'Camera recording status: ' + recording)
+		}
+		this.checkAllFeedbacks()
+	}
+	private definitions() {
+		const action = (name: string, run: (s: Controller, id: string) => void | Promise<void>) => ({
+			name,
+			options: [],
+			callback: async (e: { controlId: string }) => {
+				if (this.session) await run(this.session, e.controlId)
+				else this.log('warn', 'Configure camera first')
+			},
+		})
+		const record = (name: string, cmd: Command) =>
+			action(name, async (s, id) => {
+				if (!s.ready) {
+					this.log('warn', 'Recording locked or status unknown')
+					return
+				}
+				return s.record(cmd, id)
+			})
+		this.setActionDefinitions({
+			connect: action('Connect', async (s) => s.connect()),
+			disconnect: action('Disconnect', (s) => s.disconnect()),
+			reconnect: action('Reconnect', async (s) => {
+				s.disconnect()
+				return s.connect()
+			}),
+			refresh: action('Refresh Camera Status', async (s) => s.refresh()),
+			start: record('Start Recording', 'start'),
+			stop: record('Stop Recording', 'stop'),
+			toggle: record('Toggle Recording', 'toggle'),
+			smart: record('Smart Recording (confirm stop)', 'smart'),
+		})
+		const flag = (name: string, bgcolor: number, test: (s: Controller, id: string) => boolean) => ({
+			type: 'boolean' as const,
+			name,
+			options: [],
+			defaultStyle: { bgcolor, color: 0xffffff },
+			callback: (e: { controlId: string }) =>
+				this.session
+					? test(this.session, e.controlId)
+					: name === 'Camera Disconnected' || name === 'Recording Status Unknown',
+		})
+		this.setFeedbackDefinitions({
+			connected: flag('Camera Connected', green, (s) => s.state === 'connected'),
+			disconnected: flag('Camera Disconnected', grey, (s) => s.state === 'offline' || s.state === 'error'),
+			connecting: flag('Camera Connecting', orange, (s) => s.state === 'connecting'),
+			ready: flag('Camera Ready', green, (s) => s.ready && !s.pending),
+			active: flag('Recording Active', red, (s) => s.snapshot?.recording === true),
+			inactive: flag('Recording Inactive', dark, (s) => s.snapshot?.recording === false),
+			unknown: flag('Recording Status Unknown', grey, (s) => s.snapshot?.recording === undefined),
+			pending: flag('Recording Command Pending', orange, (s) => !!s.pending),
+			error: flag('Camera Error', 0x720013, (s) => !!s.error),
+			confirm: flag('Confirm stop', orange, (s, id) => !!id && s.armed === id),
+			starting: flag('Starting', orange, (s) => s.pending === 'starting'),
+			stopping: flag('Stopping', orange, (s) => s.pending === 'stopping'),
+			idle: flag('Ready to start', dark, (s) => s.ready && s.snapshot?.recording === false),
+			low: {
+				name: 'Battery Below Threshold',
+				type: 'boolean',
+				options: [{ type: 'number', id: 'threshold', label: 'Below (%)', min: 1, max: 100, default: 20 }],
+				defaultStyle: { bgcolor: 0xffcb00, color: 0 },
+				callback: (e) => (this.session?.snapshot?.battery ?? Infinity) < e.options.threshold,
+			},
+		})
+		const names: Record<keyof Variables, string> = {
+			connected: 'Connected',
+			connection_status: 'Connection status',
+			camera_name: 'Camera name',
+			camera_model: 'Model',
+			camera_serial: 'Serial',
+			firmware_version: 'Firmware',
+			ip_address: 'Configured address',
+			last_update: 'Last sample UTC',
+			last_error: 'Last error',
+			recording: 'Recording',
+			recording_status: 'Recording status',
+			recording_available: 'Control enabled and supported',
+			recording_pending: 'Awaiting confirmation',
+			battery: 'Battery (%)',
+			recording_raw: 'Raw D21D',
+		}
+		this.setVariableDefinitions(
+			Object.fromEntries(Object.entries(names).map(([id, name]) => [id, { name }])) as Record<
+				keyof Variables,
+				{ name: string }
+			>,
+		)
+		this.presets()
+	}
+	private presets() {
+		const presets: CompanionPresetDefinitions<Schema> = {}
+		const add = (id: string, text: string, action?: Action, movie = false) => {
+			const paint = (feedbackId: Flag, bgcolor: number, label?: string, color = 0xffffff) => ({
+				feedbackId,
+				options: {},
+				style: { bgcolor, color, ...(label ? { text: label } : {}) },
+			})
+			presets[id] = {
+				type: 'simple',
+				name: id,
+				style: { text, size: 'auto', show_topbar: false, bgcolor: dark, color: 0xffffff },
+				steps: action ? [{ down: [{ actionId: action, options: {} }], up: [] }] : [],
+				feedbacks: [
+					...(movie
+						? [
+								paint(
+									'idle',
+									dark,
+									action === 'smart' ? '●\nSTART REC' : undefined,
+									action === 'smart' ? 0xff3845 : 0xffffff,
+								),
+								paint('active', red, action === 'smart' ? '●\nREC' : undefined),
+								paint('starting', orange, 'STARTING'),
+								paint('stopping', orange, 'STOPPING'),
+							]
+						: [paint('connected', green)]),
+					...(action === 'smart' ? [paint('confirm', orange, 'STOP REC?')] : []),
+					...(id === 'battery'
+						? [{ feedbackId: 'low' as const, options: { threshold: 20 }, style: { bgcolor: 0xffcf00, color: 0 } }]
+						: []),
+					paint('connecting', orange, movie ? 'WAIT' : undefined),
+					paint('disconnected', grey, movie ? 'OFFLINE' : undefined),
+					paint('error', 0x770012, movie ? 'ERROR' : undefined),
+				],
+			}
+		}
+		add('smart', 'LOCKED', 'smart', true)
+		add('start', '● START', 'start', true)
+		add('stop', '■ STOP', 'stop', true)
+		add('toggle', '● / ■', 'toggle', true)
+		add('status', '$(sony:recording_status)', undefined, true)
+		add('battery', 'BAT\n$(sony:battery)')
+		add('overview', '$(sony:camera_name)\n$(sony:recording_status)', undefined, true)
+		add('info', '$(sony:camera_model)\n$(sony:firmware_version)')
+		add('connection', '$(sony:connection_status)')
+		for (const id of ['connect', 'disconnect', 'reconnect', 'refresh'] as const) add(id, id.toUpperCase(), id)
+		const group = (id: string, name: string, ids: string[]) => ({ type: 'simple' as const, id, name, presets: ids })
+		this.setPresetDefinitions(
+			[
+				{
+					id: 'alpha',
+					name: 'Sony Alpha',
+					definitions: [
+						group('combined', 'Combined Controls', ['smart', 'overview']),
+						group('movie', 'Recording Controls', ['start', 'stop', 'toggle', 'status']),
+						group('statusGroup', 'Camera Status', ['connection', 'info', 'battery']),
+						group('network', 'Connection Controls', ['connect', 'disconnect', 'reconnect', 'refresh']),
+					],
+				},
+			],
+			presets,
+		)
+	}
+}

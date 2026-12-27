@@ -1,0 +1,12 @@
+diff --git a/lib/protocol/constants.js b/lib/protocol/constants.js
+--- a/lib/protocol/constants.js
++++ b/lib/protocol/constants.js
+@@ -4,8 +4,5 @@
+ 
+ let cpuInfo;
+-try {
+-  cpuInfo = require('cpu-features')();
+-} catch {}
+ 
+ const { bindingAvailable, CIPHER_INFO, MAC_INFO } = require('./crypto.js');
+ 
