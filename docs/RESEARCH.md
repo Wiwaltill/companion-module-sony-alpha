@@ -1,0 +1,39 @@
+# Feasibility review · 2026-12-27
+
+## Host
+
+[Development guide](https://companion.free/for-developers/module-development/home/),
+[setup](https://companion.free/for-developers/module-development/module-setup/),
+[TS template](https://github.com/bitfocus/companion-module-template-ts/tree/2fafd2998a7ad4619a79e62ac990649c296ad4f3)
+and [base](https://github.com/bitfocus/companion-module-base) point to the schema-based module API.
+Use MIT source, base 2.1.3, Node 26 and official tools. Companion
+[5.1.0](https://github.com/bitfocus/companion/blob/v5.1.0/companion/package.json)
+uses host 1.2.1 and Node 26. The [local import UI](https://github.com/bitfocus/companion/blob/v5.1.0/webui/src/Modules/ImportCustomModule.tsx)
+accepts a .tgz module. Installed Mac app is 5.1.5. Verify real loading on both.
+Requests [1942](https://github.com/bitfocus/companion-module-requests/issues/1942)
+and [1936](https://github.com/bitfocus/companion-module-requests/issues/1936)
+concern PTP 3 and SDK controls including professional cameras. No verified drop-in Alpha IV authenticated Wi-Fi Companion implementation identified.
+
+## Sony
+
+[Remote Shoot Function](https://helpguide.sony.net/ilc/2110/v1/en/contents/TP1000656591.html)
+documents USB and infrastructure Wi-Fi computer control with access authentication and SSH.
+[IPsec](https://helpguide.sony.net/ilc/2110/v1/en/contents/TP1000656625.html)
+is unavailable from firmware 5.01. Legacy pairing and direct Wi-Fi are outside this build.
+[Remote Command](https://support.d-imaging.sony.co.jp/app/cameraremotecommand/en/)
+extends PTP. Both it and the proprietary [SDK](https://support.d-imaging.sony.co.jp/app/sdk/en/)
+list ILCE-7M4. Neither public overview establishes model-specific wired Ethernet, movie controls, parallel sessions or status semantics over WLAN.
+SDK macOS support alone does not establish an arm64 redistributable Companion build. No terms accepted.
+If interoperability fails, supply (where permitted) the Camera Remote Command protocol reference, supported commands/properties table for ILCE-7M4 and network authentication guide. For a native fallback we need the macOS Camera Remote SDK archive, API reference, platform matrix and redistribution terms. Check signing, arm64 slices and process teardown before adoption.
+
+## Experimental wire profile
+
+[alpha2go protocol](https://github.com/Knallli/alpha2go/blob/02883425c9445c653b2950210187cdd1547320c2/docs/protocol.md)
+and [packet implementation](https://github.com/Knallli/alpha2go/tree/02883425c9445c653b2950210187cdd1547320c2/ptpip)
+document a6700 firmware 2.00, SSH 22 pinned SHA256, keyboard-interactive, two localhost:15740 channels, PTP/IP, Sony SDIO 0x12c, 9209 full properties and 9207 D2C8 press/release. Apache-2.0 Go, unsuitable as a direct TS dependency.
+[alpha-fairy](https://github.com/frank26080115/alpha-fairy/tree/fd1f2989f952a77d01cdb23b788058c39f091c89/arduino_workspace/libraries/PtpIpCamera)
+(MIT embedded C++, A7M4 explicitly untested) checks D21D nonzero.
+[libgphoto2](https://github.com/gphoto/libgphoto2/tree/master/camlibs/ptp2)
+(LGPL native C) identifies D21D and D2C8 in ptp.h. Its config.c sends individual button values. No proven idempotent start or stop found.
+Use only binary 0/1 readings, reject other values, require manual validation before enabling the toggle pair. Verify transitions, control lists, battery 5001 units, SSH behavior and two independent cameras on hardware. No vendor code included.
+Use [ssh2](https://github.com/mscdex/ssh2) (MIT, JS with separate TS declarations and optional accelerators) for authenticated transport only. Review dependency updates and test on each runtime. Never downgrade to plaintext.
