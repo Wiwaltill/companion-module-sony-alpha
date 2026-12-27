@@ -1,9 +1,10 @@
 {
 	"name": "sony-alpha",
-	"version": "0.1.0-dev.8",
+	"version": "0.1.0-rc.1",
 	"main": "dist/main.js",
 	"type": "module",
 	"scripts": {
+		"verify:package": "sh scripts/verify-package.sh",
 		"format": "prettier -w .",
 		"package": "run build && companion-module-build --prerelease",
 		"build": "rimraf dist && run build:main",

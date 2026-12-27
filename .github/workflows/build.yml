@@ -16,7 +16,7 @@ jobs:
       - run: yarn test
       - run: yarn companion-module-check
       - run: yarn package
-      - run: TEST_PACKAGE=1 node --test tests/module.test.mjs
+      - run: yarn verify:package
       - run: sha256sum *.tgz > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:

@@ -155,3 +155,21 @@ test('ILCE-7M4 power fallback requires a recognized level and absent source', ()
 	assert.equal(sample(7, 'ILCE-7M4', 1), 'dc')
 	assert.equal(sample(7, 'ILCE-7M4', 99), undefined)
 })
+test('malformed response and incomplete data phase fail closed', async () => {
+	for (const frames of [
+		[long(10), long(7), word(0x2001)],
+		[long(20), long(9), long(1), long(1048577), long(0)],
+		[long(20), long(9), long(1), long(2), long(0), long(12), long(12), long(1)],
+		[long(20), long(9), long(1), long(2), long(0), long(12), long(10), long(1)],
+	]) {
+		const io = new Duplex({
+			read() {},
+			write(_data, _enc, cb) {
+				cb()
+			},
+		})
+		io.push(Buffer.concat(frames))
+		await assert.rejects(new Wire(io).transaction(0x9209), /Unexpected PTP data/)
+		io.destroy()
+	}
+})

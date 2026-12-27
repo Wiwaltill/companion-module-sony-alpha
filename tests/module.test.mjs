@@ -1,6 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-const { default: Sony } = await import(process.env.TEST_PACKAGE ? '../pkg/sony-alpha/main.js' : '../dist/main.js')
+import { pathToFileURL } from 'node:url'
+const { default: Sony } = await import(
+	process.env.TEST_PACKAGE ? pathToFileURL(process.env.TEST_PACKAGE + '/main.js').href : '../dist/main.js'
+)
 test('Companion definitions, feedback values, configuration replacement and shutdown', async () => {
 	const context = {
 		_isInstanceContext: true,

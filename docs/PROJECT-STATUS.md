@@ -39,3 +39,11 @@ Added a local recording estimate to smart and timer presets. No verified camera 
 ## 0.1.0-dev.8
 
 Raw variable definitions and updates are optional per connection. The operator confirmed that the switch shows and hides the raw variables in Companion. Changing only this setting preserves the camera session. Normal variables and control logic continue using the same snapshot.
+
+## 0.1.0-rc.1
+
+Reviewed the Companion definitions, session controller, camera transport, packet handling, telemetry and tests. Fixed stalled calls on disconnect, stale commands during polls, blocked explicit Stop after a confirmed Start, event consumption and malformed frame handling. The archive check verifies prerelease metadata, bundled SSH attribution, help and host loading from a temporary extraction.
+
+Earlier single-body tests cover remote recording, duplicate presses, recovery, storage routing, battery, USB power indication at observed levels, the estimated timer and raw visibility. Four hours with two clients and 24 disconnects were simulated. RC hardware acceptance remains open.
+
+The camera command is a toggle. A physical change between the last read and write can reverse intent. Polling may miss a rapid stop and restart. The timer is an estimate. Remaining time does not guarantee writable media. Verify actual clips, card failures and event-length operation before stable use. No second body or real thermal warning has been verified. Official submission is on hold.

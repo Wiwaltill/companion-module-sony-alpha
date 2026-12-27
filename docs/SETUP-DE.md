@@ -13,7 +13,7 @@ Zuerst nur eine Kamera testen. Firmwareversion und Companion-Version aufschreibe
 ## Modul installieren
 
 1. Companion auf dem Mac starten, lokale Weboberfläche öffnen und die bestehende Konfiguration sichern. Bei einem GitHub-Artefakt nur die äußere ZIP entpacken. Falls Safari die .tgz entpackt, automatisches Öffnen deaktivieren und erneut herunterladen.
-2. Unter **Modules → Import module package** die Datei **sony-alpha-0.1.0-dev.8.tgz** auswählen. Für einen lokalen Build liegt sie direkt im Projektordner. Node.js und ein separates Hilfsprogramm sind für den Import nicht erforderlich.
+2. Unter **Modules → Import module package** die Datei **sony-alpha-0.1.0-rc.1.tgz** auswählen. Für einen lokalen Build liegt sie direkt im Projektordner. Node.js und ein separates Hilfsprogramm sind für den Import nicht erforderlich.
 3. Unter **Connections → Add connection** nach Sony Alpha suchen, **Sony / Alpha Cameras** und die importierte Version auswählen. Instanzlabel **sony1** vergeben. Camera name benennt die Kamera für die Anzeige.
 4. Adresse ohne Protokollpräfix, Benutzername, Kamerapasswort und Fingerabdruck mit oder ohne SHA256: eintragen. Automatische Wiederverbindung aktiviert lassen. Aufnahmeaktionen sind bei unterstützter Kamera und bekanntem Status automatisch verfügbar. Vor dem Update bestehende Auslöser prüfen, da die bisherige Sperre entfällt. Speichern.
 5. Bei fehlender Verbindung den Zugriff von Companion auf das lokale Netzwerk in macOS prüfen. Bei abweichendem Fingerabdruck Adresse und Gerät erneut vergleichen. Niemals einen fremden Schlüssel übernehmen. Bei Fehlern Firmware und genaue Fehlermeldung ohne Zugangsdaten notieren.
@@ -30,7 +30,7 @@ Zuerst nur eine Kamera testen. Firmwareversion und Companion-Version aufschreibe
 
 ## Akku und Restzeit ab dev.3
 
-Das neue Paket bei gestoppter Aufnahme importieren und bei der bestehenden Verbindung die Version 0.1.0-dev.8 wählen. Unter **Card for remaining time and warning** den tatsächlich genutzten Slot wählen. Standard ist Slot 1. Die Option Auto folgt dem gemeldeten Videoziel. Bei paralleler Aufnahme gilt die kürzere der beiden bekannten Restzeiten. Fehlt das Ziel, bleibt die automatische Anzeige auf unknown.
+Das neue Paket bei gestoppter Aufnahme importieren und bei der bestehenden Verbindung die Version 0.1.0-rc.1 wählen. Unter **Card for remaining time and warning** den tatsächlich genutzten Slot wählen. Standard ist Slot 1. Die Option Auto folgt dem gemeldeten Videoziel. Bei paralleler Aufnahme gilt die kürzere der beiden bekannten Restzeiten. Fehlt das Ziel, bleibt die automatische Anzeige auf unknown.
 
 Unter **Presets → Sony Alpha → Camera Status** die Tasten **battery** und **remaining** auf freie Plätze ziehen. Die gelben Warnungen greifen unter 20 Prozent und unter 10 Minuten. Die Grenzen lassen sich in den Feedbacks ändern. Bei unbekannten Werten erscheint keine Warnung.
 
@@ -51,3 +51,12 @@ Bei gestoppter Aufnahme unter **Camera Status** die Presets **slot**, **power** 
 3. Im Standby erscheint auf der Timer-Taste 00:00:00. Nach einem bestätigten Start erscheint beispielsweise ~00:01:23. Das Zeichen ~ kennzeichnet eine lokale Schätzung ab der ersten aktiven Statusmeldung. Der Timer misst die laufende Sitzung, keine exakte Dateidauer.
 4. Eine Minute aufnehmen und mit dem Kameradisplay vergleichen. Bei manueller Bedienung kann die Anzeige durch das Abfrageintervall verzögert sein. Nach bestätigtem Stopp muss sie auf null springen. Auch direkt an der Kamera testen.
 5. Bei Verbindungsverlust wird die Dauer verworfen. Bei Wiederverbindung in eine laufende Aufnahme erscheint REC mit unknown bis zum nächsten beobachteten Stopp und Neustart.
+
+## Prüfung von RC 1
+
+Companion-Konfiguration sichern und das bisherige Paket für die Rückkehr auf dev.8 aufbewahren. Automatische Auslöser während des Tests deaktivieren.
+
+1. Nach bestätigtem Start sofort die separate Stopptaste drücken. Einen einzelnen Clip auf der Karte prüfen.
+2. Smart-Taste und Doppelbefehle testen. Nach Ablauf der fünf Sekunden muss die Stopptaste im Smart-Preset erneut bestätigt werden.
+3. WLAN während einer Testaufnahme kurz trennen. Nach Wiederverbindung REC und die durchgehende Datei prüfen. Die Kamera bei Bedarf direkt bedienen.
+4. Eine Probe in geplanter Veranstaltungslänge durchführen. Firmware, Companion-Version und Abweichungen ohne Zugangsdaten protokollieren.

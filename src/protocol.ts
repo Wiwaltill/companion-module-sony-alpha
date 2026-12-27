@@ -152,27 +152,44 @@ export class Wire {
 		let size: number | undefined,
 			done = false,
 			total = 0
-		const chunks: Buffer[] = []
+		let result: Buffer = Buffer.alloc(0)
 		for (;;) {
 			const { type, data } = await this.packet()
 			if (type === 7) {
-				requireData(data.readUInt32LE(2) === tid && (size === undefined || done))
+				requireData(
+					data.length >= 6 &&
+						(data.length - 6) % 4 === 0 &&
+						data.readUInt32LE(2) === tid &&
+						(size === undefined || done),
+				)
 				const code = data.readUInt16LE()
 				if (code !== 0x2001) throw new Fault(code === 0x2019 ? 'Camera busy' : 'PTP response 0x' + code.toString(16))
-				return Buffer.concat(chunks)
+				return result
 			}
-			requireData(!done && data.readUInt32LE() === tid)
+			requireData(!done && data.length >= 4 && data.readUInt32LE() === tid)
 			if (type === 9) {
-				requireData(size === undefined)
+				requireData(size === undefined && data.length === 12)
 				size = Number(data.readBigUInt64LE(4))
 				requireData(size <= limit)
+				result = Buffer.alloc(size)
 			} else {
 				requireData((type === 10 || type === 12) && size !== undefined)
-				chunks.push(data.subarray(4))
+				requireData(data.length - 4 <= size - total && (type === 12 || data.length > 4))
+				data.copy(result, total, 4)
 				total += data.length - 4
 				done = type === 12
 				requireData(total <= size && (!done || total === size))
 			}
+		}
+	}
+	private async drainEvents() {
+		this.rest = Buffer.alloc(0)
+		try {
+			while (!(await this.source.next()).done) {
+				/* Status is polled on the command channel. */
+			}
+		} catch {
+			/* Camera handles channel errors and closure. */
 		}
 	}
 	async initialize(
@@ -184,7 +201,9 @@ export class Wire {
 		const events = await eventChannel()
 		events.send(3, ack.data.subarray(0, 4))
 		await events.packet(4)
-		events.io.resume()
+		// Keep consuming with the same iterator. Switching to flowing mode
+		// after an async read can leave the event channel stalled.
+		void events.drainEvents()
 		const info = new Reader(await this.transaction(0x1001))
 		info.word()
 		requireData(info.long() === 0x11)

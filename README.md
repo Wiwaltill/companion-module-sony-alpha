@@ -1,6 +1,6 @@
 # Sony Alpha for Bitfocus Companion
 
-**0.1.0-dev.8 · Experimental · Start and stop tested on one ILCE-7M4.** Control internal movie recording on one ILCE-7M4 per connection over a shared access point. No desktop bridge, media download or live view. This is a hardware evaluation build. Keep physical controls within reach.
+**0.1.0-rc.1 · Supervised release candidate · Earlier builds tested on one ILCE-7M4. See [review and open tests](docs/PROJECT-STATUS.md#010-rc1).** Control internal movie recording on one ILCE-7M4 per connection over a shared access point. No desktop bridge, media download or live view. This is a hardware evaluation build. Keep physical controls within reach.
 
 ## First use
 

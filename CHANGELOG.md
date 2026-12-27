@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.0-rc.1 · 2026-12-27
+
+- Cancel stalled operations and discard expired commands or commands invalidated by polling.
+- Allow explicit Stop immediately after confirmed Start while retaining Smart and Toggle debounce.
+- Bound packet assembly, reject malformed frames and continuously drain events.
+- Verify the extracted prerelease archive in CI.
+
 ## 0.1.0-dev.8 · 2026-12-27
 
 - Hide raw diagnostic variables by default. Enable Show raw variables (_raw) to keep existing raw references working.

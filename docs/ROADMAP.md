@@ -1,7 +1,7 @@
 # Next milestones
 
-1. Verify import and SSH on one ILCE-7M4. Record firmware, handshake behavior, advertised controls and manual D21D transitions.
-2. Resolve mismatches against permitted Sony documentation. Verify idempotence, card errors, lost replies and Wi-Fi recovery before naming an alpha.
-3. Validate two cameras and ATEM, then repeat an event-length rehearsal.
-4. Add verified battery ranges, media, timer and thermal properties. Add exposure, focus and powered zoom only with reported availability and safe recording interlocks.
-5. Review distribution rights, official contribution requirements and hardware evidence before proposing a stable release.
+1. Repeat the [hardware checklist](HARDWARE-TEST.md) with the exact RC archive on one ILCE-7M4. Record firmware and Companion version.
+2. Check missing or full media, recovery and an event-length rehearsal. Verify independent operation when a second body is available.
+3. Review distribution rights and acceptance evidence with the owner before any official submission or stable release.
+
+ATEM integration and additional camera controls are deferred.
