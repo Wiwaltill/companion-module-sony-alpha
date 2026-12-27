@@ -37,3 +37,6 @@ document a6700 firmware 2.00, SSH 22 pinned SHA256, keyboard-interactive, two lo
 (LGPL native C) identifies D21D and D2C8 in ptp.h. Its config.c sends individual button values. No proven idempotent start or stop found.
 Use only binary 0/1 readings, reject other values, require manual validation before enabling the toggle pair. Verify transitions, control lists, battery 5001 units, SSH behavior and two independent cameras on hardware. No vendor code included.
 Use [ssh2](https://github.com/mscdex/ssh2) (MIT, JS with separate TS declarations and optional accelerators) for authenticated transport only. Review dependency updates and test on each runtime. Never downgrade to plaintext.
+
+[Companion 5.1.0 integration fixtures](https://github.com/bitfocus/companion/blob/v5.1.0/companion/test/integration/modules/fixture-versions.json)
+include base 2.1.3 on Node 26. The [German manual](https://helpguide.sony.net/ilc/2110/v1/de/print.html) describes pairing for access authentication off. This module exclusively uses access authentication on.

@@ -1,0 +1,29 @@
+# Sony α7 IV am Mac einrichten
+
+## Kamera und Netzwerk
+
+Zuerst nur eine Kamera testen. Firmwareversion und Companion-Version aufschreiben. Die Bezeichnungen folgen der [deutschen Sony-Hilfe](https://helpguide.sony.net/ilc/2110/v1/de/print.html). Ältere Firmware kann „PC-Fernbedienung“ anzeigen. Fehlen die Angaben zur Zugriffsauthentifizierung oder der Fingerabdruck, hier anhalten. Der Build unterstützt den älteren Kopplungsweg nicht.
+
+1. Videomodus wählen, geeignete Speicherkarte mit freiem Platz einlegen, Stromversorgung prüfen. Eine kurze lokale Testaufnahme machen und abspielen.
+2. Mac und beide Kameras mit demselben WPA2- oder WPA3-Zugangspunkt verbinden. Kein Gastnetz mit Geräteisolierung verwenden. An jeder Kamera **MENU → Netzwerk → Wi-Fi → Zugriffspkt.-Einstlg.** öffnen, WLAN auswählen und WLAN-Passwort eingeben. **Wi-Fi-Verbindung → Ein** setzen.
+3. Unter **Netzwerk → Wi-Fi → Wi-Fi-Infos anzeigen** die IP-Adresse notieren. Im Router möglichst je Kamera eine DHCP-Reservierung einrichten. IP und Kameranamen eindeutig zuordnen.
+4. **Netzwerk → Netzwerkoption → ZugrAuthent.Einstlg. → Zugriffsauthentif. → Ein**. Unter **Netzwerkoption → ZugriffAuthent.-Infos** Benutzername, Passwort und Fingerabdruck am Gerät ablesen. Das Kamerapasswort ist vom WLAN-Passwort unabhängig. Diese Daten privat halten.
+5. **Netzwerk → Verb./FB-Aufn. → Fernb.-Aufn.-Funkt. → Fernbed.-Aufn. → Ein**. Imaging Edge Remote und andere Fernsteuerungen schließen. Wi-Fi Direct wird nicht benötigt.
+
+## Modul installieren
+
+1. Companion auf dem Mac starten, lokale Weboberfläche öffnen und die bestehende Konfiguration sichern. Bei einem GitHub-Artefakt nur die äußere ZIP entpacken. Falls Safari die .tgz entpackt, automatisches Öffnen deaktivieren und erneut herunterladen.
+2. Unter **Modules → Import module package** die Datei **sony-alpha-0.1.0-dev.1.tgz** auswählen. Für einen lokalen Build liegt sie direkt im Projektordner. Node.js und ein separates Hilfsprogramm sind für den Import nicht erforderlich.
+3. Unter **Connections → Add connection** nach Sony Alpha suchen, **Sony / Alpha Cameras** und die importierte Version auswählen. Instanzlabel **sony1** vergeben. Camera name benennt die Kamera für die Anzeige.
+4. Adresse ohne Protokollpräfix, Benutzername, Kamerapasswort und vollständigen Fingerabdruck einschließlich SHA256: eintragen. Automatische Wiederverbindung aktiviert lassen. **Enable experimental movie button** ausgeschaltet lassen. Speichern.
+5. Bei fehlender Verbindung den Zugriff von Companion auf das lokale Netzwerk in macOS prüfen. Bei abweichendem Fingerabdruck Adresse und Gerät erneut vergleichen. Niemals einen fremden Schlüssel übernehmen. Bei Fehlern Firmware und genaue Fehlermeldung ohne Zugangsdaten notieren.
+
+## Anzeigen prüfen und Tasten anlegen
+
+1. In den Variablen von sony1 Modell und Firmware kontrollieren. Die Anzeige $(sony1:recording_raw) bei Ruhe, manueller Aufnahme und nach dem Stoppen prüfen. Erwartet wird **0 → 1 → 0**. Bei Abweichung, „unknown“ oder späteren widersprüchlichen Anzeigen die Steuerung gesperrt lassen.
+2. Nur für einen beaufsichtigten Test die experimentelle Steuerung freigeben. **Presets → Sony Alpha → Combined Controls → smart** auf eine freie Taste ziehen. Einmal starten, die Bestätigung am Kameradisplay abwarten. Zum Stoppen zweimal auf derselben Taste im Abstand von etwa einer Sekunde drücken. Nach fünf Sekunden verfällt die Rückfrage.
+3. Zweite Verbindung als **sony2** mit eigenen Zugangsdaten anlegen. Den vollständigen Einzeltest wiederholen. Keine Verbindungen mit identischer Kamera parallel betreiben.
+4. Auf einer freien Taste unter den Aktionen beim Drücken zweimal **Start Recording** wählen, je einmal für sony1 und sony2. Ohne Verzögerung parallel ausführen. Für eine separate Stopptaste beide **Stop Recording** hinter einer gemeinsamen Bestätigung anordnen. Diese Einzelaktionen stoppen sofort. Details in [ATEM-Integration](ATEM-INTEGRATION.md).
+5. Vor einem Einsatz beide Dateien auf den Speicherkarten kontrollieren. Die Auslösung über WLAN ist nicht bildgenau. Keine gleichzeitige manuelle Bedienung während eines Befehls. Bei Timeout zuerst am Display nachsehen.
+
+[Checkliste für den Praxistest](HARDWARE-TEST.md)

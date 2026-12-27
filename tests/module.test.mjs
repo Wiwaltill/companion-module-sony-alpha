@@ -40,3 +40,25 @@ test('Companion definitions, feedback values, configuration replacement and shut
 	assert.equal(context.values.connected, false)
 	await instance.destroy()
 })
+test('5.1.0 host wrapper accepts the presets and secret field', async () => {
+	const { InstanceWrapper } = await import('@companion-module/host')
+	const calls = {}
+	const host = new Proxy(
+		{},
+		{
+			get:
+				(_, key) =>
+				(...args) => {
+					calls[key] = args
+				},
+		},
+	)
+	const wrapper = new InstanceWrapper('sony1', host, Sony, [], '2.1.3')
+	try {
+		await wrapper.init({ label: 'sony1', config: {}, secrets: {}, isFirstInit: true, lastUpgradeIndex: -1 })
+		assert.ok((await wrapper.getConfigFields()).some((f) => f.type === 'secret-text'))
+		assert.equal(Object.keys(calls.setPresetDefinitions[1]).length, 13)
+	} finally {
+		await wrapper.destroy()
+	}
+})

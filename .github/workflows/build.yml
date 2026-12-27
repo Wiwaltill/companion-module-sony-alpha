@@ -1,0 +1,44 @@
+name: Build and verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26.15.1
+      - run: npm install --global @yarnpkg/cli-dist@4.18.1 --force
+      - run: yarn install --immutable
+      - run: yarn check
+      - run: yarn test
+      - run: yarn companion-module-check
+      - run: yarn package
+      - run: TEST_PACKAGE=1 node --test tests/module.test.mjs
+      - run: sha256sum *.tgz > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sony-alpha
+          path: |
+            *.tgz
+            SHA256SUMS
+            CHANGELOG.md
+  prerelease:
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'v') && (contains(github.ref_name, '-alpha.') || contains(github.ref_name, '-beta.'))
+    needs: verify
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: sony-alpha
+      - name: Require matching tag and publish prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test -f "sony-alpha-${GITHUB_REF_NAME#v}.tgz"
+          sha256sum -c SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --generate-notes *.tgz CHANGELOG.md SHA256SUMS

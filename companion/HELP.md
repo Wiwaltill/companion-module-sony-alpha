@@ -1,1 +1,9 @@
-Development build. Read only until validated.
+# Sony Alpha · experimental ILCE-7M4
+
+Use one connection per camera. Join a common Wi-Fi access point and enable Remote Shoot Function and Access Authentication. Close other camera control clients. Enter the camera address, user, password and exact SHA256 fingerprint shown under Network Option → Access Authen. Info. Never send these details in a support request.
+
+**Start in read-only mode.** Put the camera in Movie mode with a writable card. Compare recording_raw with the screen before, during and after a manual test clip. Expect 0 → 1 → 0. If any value differs or disappears, keep control disabled. Enable the experimental movie button only for supervised testing.
+
+Smart shows START REC when idle and enabled. While recording, press twice on the same button within five seconds to stop. Orange indicates a request in progress or a confirmation prompt. Dedicated Stop acts immediately. Never use Toggle to synchronize cameras. Check the camera screen if a command times out. Reconnect reads status without repeating commands. Disconnect suspends retries.
+
+Ready means a known status and enabled control path. Card capacity, temperature and recording permission are unverified. A red recording indication depends on the experimental D21D interpretation. On errors verify the IP, fingerprint, credentials, firmware and exclusive access. No hardware validation yet.
