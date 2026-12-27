@@ -7,10 +7,31 @@ import {
 import { Camera } from './camera.js'
 import { Controller, type Options, type Command } from './controller.js'
 
-type Config = Options & { host: string; name: string; username: string; fingerprint: string; debug: boolean }
+type Config = Options & {
+	monitorSlot?: string
+	host: string
+	name: string
+	username: string
+	fingerprint: string
+	debug: boolean
+}
 type Secrets = { password: string }
 type Action = Command | 'connect' | 'disconnect' | 'reconnect' | 'refresh'
+function duration(seconds: number | undefined): string {
+	if (seconds === undefined) return 'unknown'
+	return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+		.map((n) => String(n).padStart(2, '0'))
+		.join(':')
+}
 type Variables = {
+	battery_display: string
+	remaining_slot: number
+	remaining_time: string
+	remaining_time_seconds: number | string
+	card_slot_1_remaining_time: string
+	card_slot_2_remaining_time: string
+	card_slot_1_remaining_time_seconds: number | string
+	card_slot_2_remaining_time_seconds: number | string
 	connected: boolean
 	connection_status: string
 	camera_name: string
@@ -48,6 +69,7 @@ type Schema = {
 	variables: Variables
 	feedbacks: Record<Flag, { type: 'boolean'; options: Record<string, never> }> & {
 		low: { type: 'boolean'; options: { threshold: number } }
+		shortTime: { type: 'boolean'; options: { minutes: number } }
 	}
 }
 const red = 0xc80820,
@@ -86,6 +108,17 @@ export default class Sony extends InstanceBase<Schema> {
 			{ type: 'textinput', id: 'username', label: 'Access authentication user', width: 6 },
 			{ type: 'secret-text', id: 'password', label: 'Camera password', width: 6 },
 			{ type: 'textinput', id: 'fingerprint', label: 'Camera SSH fingerprint (SHA256: prefix optional)', width: 12 },
+			{
+				type: 'dropdown',
+				id: 'monitorSlot',
+				label: 'Card for remaining time and warning (manual selection)',
+				width: 12,
+				default: '1',
+				choices: [
+					{ id: '1', label: 'Slot 1' },
+					{ id: '2', label: 'Slot 2' },
+				],
+			},
 			{ type: 'checkbox', id: 'auto', label: 'Auto reconnect', width: 6, default: true },
 			{ type: 'checkbox', id: 'debug', label: 'Log status changes', width: 6, default: false },
 			numeric('retry', 'Initial retry (ms)', 2000, 1000, 60000),
@@ -147,6 +180,10 @@ export default class Sony extends InstanceBase<Schema> {
 		this.session?.disconnect()
 		this.session = undefined
 	}
+	private get remaining() {
+		const snapshot = this.session?.snapshot
+		return this.config?.monitorSlot === '2' ? snapshot?.slot2 : snapshot?.slot1
+	}
 	private render() {
 		const s = this.session,
 			info = s?.info,
@@ -155,6 +192,14 @@ export default class Sony extends InstanceBase<Schema> {
 			error = s?.error ?? ''
 		const recording = r === undefined ? 'unknown' : r ? 'active' : 'inactive'
 		const values: Variables = {
+			battery_display: s?.snapshot?.battery === undefined ? 'unknown' : s.snapshot.battery + '%',
+			remaining_slot: this.config.monitorSlot === '2' ? 2 : 1,
+			remaining_time: duration(this.remaining),
+			remaining_time_seconds: this.remaining ?? 'unknown',
+			card_slot_1_remaining_time: duration(s?.snapshot?.slot1),
+			card_slot_2_remaining_time: duration(s?.snapshot?.slot2),
+			card_slot_1_remaining_time_seconds: s?.snapshot?.slot1 ?? 'unknown',
+			card_slot_2_remaining_time_seconds: s?.snapshot?.slot2 ?? 'unknown',
 			connected: state === 'connected',
 			connection_status: state,
 			camera_name: this.config.name || 'Sony Alpha',
@@ -241,6 +286,13 @@ export default class Sony extends InstanceBase<Schema> {
 			starting: flag('Starting', orange, (s) => s.pending === 'starting'),
 			stopping: flag('Stopping', orange, (s) => s.pending === 'stopping'),
 			idle: flag('Ready to start', dark, (s) => s.ready && s.snapshot?.recording === false),
+			shortTime: {
+				name: 'Remaining Recording Time Below Threshold (selected slot)',
+				type: 'boolean',
+				options: [{ type: 'number', id: 'minutes', label: 'Below (minutes)', min: 1, max: 1440, default: 10 }],
+				defaultStyle: { bgcolor: 0xffcb00, color: 0 },
+				callback: (e) => (this.remaining ?? Infinity) < e.options.minutes * 60,
+			},
 			low: {
 				name: 'Battery Below Threshold',
 				type: 'boolean',
@@ -264,6 +316,14 @@ export default class Sony extends InstanceBase<Schema> {
 			recording_available: 'Control enabled and supported',
 			recording_pending: 'Awaiting confirmation',
 			battery: 'Battery (%)',
+			battery_display: 'Battery with unit',
+			remaining_slot: 'Manually monitored slot',
+			remaining_time: 'Selected slot remaining (HH:MM:SS)',
+			remaining_time_seconds: 'Selected slot remaining (seconds)',
+			card_slot_1_remaining_time: 'Slot 1 remaining (HH:MM:SS)',
+			card_slot_2_remaining_time: 'Slot 2 remaining (HH:MM:SS)',
+			card_slot_1_remaining_time_seconds: 'Slot 1 remaining (seconds)',
+			card_slot_2_remaining_time_seconds: 'Slot 2 remaining (seconds)',
 			recording_raw: 'Raw D21D',
 		}
 		this.setVariableDefinitions(
@@ -302,6 +362,9 @@ export default class Sony extends InstanceBase<Schema> {
 							]
 						: [paint('connected', green)]),
 					...(action === 'smart' ? [paint('confirm', orange, 'STOP REC?')] : []),
+					...(id === 'remaining'
+						? [{ feedbackId: 'shortTime' as const, options: { minutes: 10 }, style: { bgcolor: 0xffcf00, color: 0 } }]
+						: []),
 					...(id === 'battery'
 						? [{ feedbackId: 'low' as const, options: { threshold: 20 }, style: { bgcolor: 0xffcf00, color: 0 } }]
 						: []),
@@ -316,7 +379,8 @@ export default class Sony extends InstanceBase<Schema> {
 		add('stop', '■ STOP', 'stop', true)
 		add('toggle', '● / ■', 'toggle', true)
 		add('status', '$(sony:recording_status)', undefined, true)
-		add('battery', 'BAT\n$(sony:battery)')
+		add('battery', 'BAT\n$(sony:battery_display)')
+		add('remaining', 'CARD $(sony:remaining_slot)\n$(sony:remaining_time)')
 		add('overview', '$(sony:camera_name)\n$(sony:recording_status)', undefined, true)
 		add('info', '$(sony:camera_model)\n$(sony:firmware_version)')
 		add('connection', '$(sony:connection_status)')
@@ -330,7 +394,7 @@ export default class Sony extends InstanceBase<Schema> {
 					definitions: [
 						group('combined', 'Combined Controls', ['smart', 'overview']),
 						group('movie', 'Recording Controls', ['start', 'stop', 'toggle', 'status']),
-						group('statusGroup', 'Camera Status', ['connection', 'info', 'battery']),
+						group('statusGroup', 'Camera Status', ['connection', 'info', 'battery', 'remaining']),
 						group('network', 'Connection Controls', ['connect', 'disconnect', 'reconnect', 'refresh']),
 					],
 				},

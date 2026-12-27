@@ -66,8 +66,55 @@ test('5.1.0 host wrapper accepts the presets and secret field', async () => {
 	try {
 		await wrapper.init({ label: 'sony1', config: {}, secrets: {}, isFirstInit: true, lastUpgradeIndex: -1 })
 		assert.ok((await wrapper.getConfigFields()).some((f) => f.type === 'secret-text'))
-		assert.equal(Object.keys(calls.setPresetDefinitions[1]).length, 13)
+		assert.equal(Object.keys(calls.setPresetDefinitions[1]).length, 14)
 	} finally {
 		await wrapper.destroy()
 	}
 })
+if (!process.env.TEST_PACKAGE)
+	test('selected card, warning boundaries and invalidation on disconnect', async (t) => {
+		const { Camera } = await import('../dist/camera.js')
+		t.mock.method(Camera.prototype, 'open', async () => ({ model: 'ILCE-7M4', canToggle: true }))
+		t.mock.method(Camera.prototype, 'read', async () => ({ battery: 19, slot1: 3661, slot2: 540, recording: false }))
+		t.mock.method(Camera.prototype, 'close', () => {})
+		const context = {
+			_isInstanceContext: true,
+			id: 'test',
+			label: 'sony1',
+			setPresetDefinitions() {},
+			setActionDefinitions(a) {
+				this.actions = a
+			},
+			setFeedbackDefinitions(f) {
+				this.feedbacks = f
+			},
+			setVariableDefinitions() {},
+			setVariableValues(v) {
+				this.values = v
+			},
+			updateStatus() {},
+			checkAllFeedbacks() {},
+		}
+		const instance = new Sony(context)
+		t.after(() => instance.destroy())
+		const config = { host: 'localhost', username: 'test', fingerprint: 'A'.repeat(43) },
+			secrets = { password: 'fixture' }
+		await instance.init(config, false, secrets)
+		const low = (threshold) => context.feedbacks.low.callback({ options: { threshold } })
+		const short = (minutes) => context.feedbacks.shortTime.callback({ options: { minutes } })
+		assert.equal(context.values.battery_display, '19%')
+		assert.equal(low(19), false)
+		assert.equal(low(20), true)
+		assert.equal(context.values.remaining_time, '01:01:01')
+		assert.equal(short(10), false)
+		await instance.configUpdated({ ...config, monitorSlot: '2' }, secrets)
+		assert.equal(context.values.remaining_time, '00:09:00')
+		assert.equal(context.values.remaining_time_seconds, 540)
+		assert.equal(short(9), false)
+		assert.equal(short(10), true)
+		await context.actions.disconnect.callback({ controlId: 'test' })
+		assert.equal(context.values.remaining_time, 'unknown')
+		assert.equal(context.values.battery, 'unknown')
+		assert.equal(short(10), false)
+		assert.equal(low(20), false)
+	})

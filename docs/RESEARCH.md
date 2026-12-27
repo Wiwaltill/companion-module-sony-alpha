@@ -40,3 +40,7 @@ Use [ssh2](https://github.com/mscdex/ssh2) (MIT, JS with separate TS declaration
 
 [Companion 5.1.0 integration fixtures](https://github.com/bitfocus/companion/blob/v5.1.0/companion/test/integration/modules/fixture-versions.json)
 include base 2.1.3 on Node 26. The [German manual](https://helpguide.sony.net/ilc/2110/v1/de/print.html) describes pairing for access authentication off. This module exclusively uses access authentication on.
+
+## Battery and movie capacity · 2026-12-27
+
+[libgphoto2 ptp.h](https://github.com/gphoto/libgphoto2/blob/master/camlibs/ptp2/ptp.h) maps D218 to battery and D24A/D258 to shooting time. D249/D257 count stills. [A6300 observations](https://github.com/Indukto/sony-liveview-usb) describe signed battery percentages. The public alpha2go a6700 fixture decodes D218 as 57 and D24A as zero, with no D258. The [SDK reference mirror](https://www.scribd.com/document/846150304/Camera-Remote-SDK-API-Reference-v1-12-00) describes MediaSLOT1/2 RemainingTime in seconds. Applying SDK units to raw PTP is provisional pending ILCE-7M4 display comparison. Suppress 0xFFFFFFFF conservatively. Zero alone cannot distinguish absent and full cards.

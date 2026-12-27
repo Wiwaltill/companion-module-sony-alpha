@@ -13,7 +13,7 @@ Zuerst nur eine Kamera testen. Firmwareversion und Companion-Version aufschreibe
 ## Modul installieren
 
 1. Companion auf dem Mac starten, lokale Weboberfläche öffnen und die bestehende Konfiguration sichern. Bei einem GitHub-Artefakt nur die äußere ZIP entpacken. Falls Safari die .tgz entpackt, automatisches Öffnen deaktivieren und erneut herunterladen.
-2. Unter **Modules → Import module package** die Datei **sony-alpha-0.1.0-dev.2.tgz** auswählen. Für einen lokalen Build liegt sie direkt im Projektordner. Node.js und ein separates Hilfsprogramm sind für den Import nicht erforderlich.
+2. Unter **Modules → Import module package** die Datei **sony-alpha-0.1.0-dev.3.tgz** auswählen. Für einen lokalen Build liegt sie direkt im Projektordner. Node.js und ein separates Hilfsprogramm sind für den Import nicht erforderlich.
 3. Unter **Connections → Add connection** nach Sony Alpha suchen, **Sony / Alpha Cameras** und die importierte Version auswählen. Instanzlabel **sony1** vergeben. Camera name benennt die Kamera für die Anzeige.
 4. Adresse ohne Protokollpräfix, Benutzername, Kamerapasswort und vollständigen Fingerabdruck einschließlich SHA256: eintragen. Automatische Wiederverbindung aktiviert lassen. **Enable experimental movie button** ausgeschaltet lassen. Speichern.
 5. Bei fehlender Verbindung den Zugriff von Companion auf das lokale Netzwerk in macOS prüfen. Bei abweichendem Fingerabdruck Adresse und Gerät erneut vergleichen. Niemals einen fremden Schlüssel übernehmen. Bei Fehlern Firmware und genaue Fehlermeldung ohne Zugangsdaten notieren.
@@ -27,3 +27,11 @@ Zuerst nur eine Kamera testen. Firmwareversion und Companion-Version aufschreibe
 5. Vor einem Einsatz beide Dateien auf den Speicherkarten kontrollieren. Die Auslösung über WLAN ist nicht bildgenau. Keine gleichzeitige manuelle Bedienung während eines Befehls. Bei Timeout zuerst am Display nachsehen.
 
 [Checkliste für den Praxistest](HARDWARE-TEST.md)
+
+## Akku und Restzeit ab dev.3
+
+Das neue Paket bei gestoppter Aufnahme importieren und bei der bestehenden Verbindung die Version 0.1.0-dev.3 wählen. Unter **Card for remaining time and warning** den tatsächlich genutzten Slot wählen. Standard ist Slot 1. Bei automatischem Kartenwechsel folgt die Anzeige dem Wechsel nicht.
+
+Unter **Presets → Sony Alpha → Camera Status** die Tasten **battery** und **remaining** auf freie Plätze ziehen. Die gelben Warnungen greifen unter 20 Prozent und unter 10 Minuten. Die Grenzen lassen sich in den Feedbacks ändern. Bei unbekannten Werten erscheint keine Warnung.
+
+Akkustand und Restzeit mit der Kamera vor und nach einem zweiminütigen Testclip vergleichen. Die Zuordnung von Sekunden zur α7 IV ist noch zu prüfen. Null kann auch bei fehlender Karte erscheinen.

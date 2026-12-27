@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.3 · 2026-12-27
+
+- Read Sony battery percentage and per-slot remaining movie capacity. Add a manual monitor slot, remaining time preset and configurable low-time warning.
+
 ## 0.1.0-dev.2 · 2026-12-27
 
 - Identify invalid fingerprint positions and missing fields. Accept the optional SHA256 prefix while retaining strict host verification.

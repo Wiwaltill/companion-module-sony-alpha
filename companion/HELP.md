@@ -7,3 +7,7 @@ Use one connection per camera. Join a common Wi-Fi access point and enable Remot
 Smart shows START REC when idle and enabled. While recording, press twice on the same button within five seconds to stop. Orange indicates a request in progress or a confirmation prompt. Dedicated Stop acts immediately. Never use Toggle to synchronize cameras. Check the camera screen if a command times out. Reconnect reads status without repeating commands. Disconnect suspends retries.
 
 Ready means a known status and enabled control path. Card capacity, temperature and recording permission are unverified. A red recording indication depends on the experimental D21D interpretation. On errors verify the IP, fingerprint, credentials, firmware and exclusive access. Start and stop tested on one ILCE-7M4. Validate each body individually.
+
+## Battery and remaining movie time
+
+Select the monitored card manually (default slot 1). The selection does not change camera settings or follow relay switching. Drag battery and remaining from Camera Status. Edit the feedback thresholds on each button (defaults below 20% and 10 minutes). Unknown values suppress warnings. Compare the experimental readings with the camera before relying on them. Zero does not identify a full or missing card.

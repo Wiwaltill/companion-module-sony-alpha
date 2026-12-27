@@ -54,6 +54,8 @@ export function properties(data: Buffer): {
 	raw: number | undefined
 	recording: boolean | undefined
 	battery: number | undefined
+	slot1: number | undefined
+	slot2: number | undefined
 } {
 	const r = new Reader(data),
 		count = Number(r.take(8).readBigUInt64LE())
@@ -75,11 +77,19 @@ export function properties(data: Buffer): {
 	}
 	requireData(r.pos === data.length)
 	const raw = values.get(0xd21d),
-		b = values.get(0x5001)
+		sonyBattery = values.get(0xd218),
+		standardBattery = values.get(0x5001)
+	const percent = (n: number | undefined) => (n !== undefined && n >= 0 && n <= 100 ? n : undefined)
+	const seconds = (code: number) => {
+		const n = values.get(code)
+		return n !== undefined && n >= 0 && n < 0xffffffff ? n : undefined
+	}
 	return {
 		raw,
 		recording: raw === 1 ? true : raw === 0 ? false : undefined,
-		battery: b !== undefined && b >= 0 && b <= 100 ? b : undefined,
+		battery: percent(sonyBattery) ?? percent(standardBattery),
+		slot1: seconds(0xd24a),
+		slot2: seconds(0xd258),
 	}
 }
 export function word(n: number): Buffer {

@@ -1,6 +1,6 @@
 # Development snapshot · 2026-12-27
 
-Research and scaffolding complete. Phases 3–5 have a development implementation with SSH, model checks, readback, guarded movie button, independent instances, reconnect and presets. Phase 6 is limited to optional battery feedback. CI and acceptance procedures prepared.
+Research and scaffolding complete. Phases 3–5 have a development implementation with SSH, model checks, readback, guarded movie button, independent instances, reconnect and presets. Phase 6 adds experimental battery and per-slot time feedback. CI and acceptance procedures prepared.
 
 Local Apple Silicon verification used Companion's Node 26.15.1 runtime. Type check, ESLint, formatting, controller, synthetic protocol, local SSH and Companion host wrapper tests, official module check, packaging and packaged module initialization passed. The public alpha2go a6700-9209.bin fixture parsed with raw D21D zero. ATEM, Stream Deck and extended rehearsal pending.
 
@@ -17,3 +17,7 @@ The operator repeated each dedicated action after three seconds on the same body
 The operator disabled the Companion connection for ten seconds during recording. The camera recorded continuously and Companion displayed REC again after reactivation. In a separate test, the operator disabled MacBook Wi-Fi for 15 seconds during recording. The camera recorded continuously and Companion automatically displayed REC again after Wi-Fi was restored.
 
 Next verify clip integrity and a second body independently before grouped operation. Record versions and run an event-length rehearsal. Keep writes disabled on new bodies through the manual checks in HARDWARE-TEST.md.
+
+## 0.1.0-dev.3
+
+Battery and remaining movie time reuse each property snapshot. Decoder, manual slot selection, thresholds and disconnect behavior passed automated checks. Compare with the camera before and after a test clip. No hardware verification of these readings yet. Second camera unavailable.
