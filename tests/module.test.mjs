@@ -66,7 +66,7 @@ test('5.1.0 host wrapper accepts the presets and secret field', async () => {
 	try {
 		await wrapper.init({ label: 'sony1', config: {}, secrets: {}, isFirstInit: true, lastUpgradeIndex: -1 })
 		assert.ok((await wrapper.getConfigFields()).some((f) => f.type === 'secret-text'))
-		assert.equal(Object.keys(calls.setPresetDefinitions[1]).length, 14)
+		assert.equal(Object.keys(calls.setPresetDefinitions[1]).length, 17)
 	} finally {
 		await wrapper.destroy()
 	}
@@ -75,7 +75,14 @@ if (!process.env.TEST_PACKAGE)
 	test('selected card, warning boundaries and invalidation on disconnect', async (t) => {
 		const { Camera } = await import('../dist/camera.js')
 		t.mock.method(Camera.prototype, 'open', async () => ({ model: 'ILCE-7M4', canToggle: true }))
-		t.mock.method(Camera.prototype, 'read', async () => ({ battery: 19, slot1: 3661, slot2: 540, recording: false }))
+		let status = {}
+		t.mock.method(Camera.prototype, 'read', async () => ({
+			...status,
+			battery: 19,
+			slot1: 3661,
+			slot2: 540,
+			recording: false,
+		}))
 		t.mock.method(Camera.prototype, 'close', () => {})
 		const context = {
 			_isInstanceContext: true,
@@ -112,9 +119,33 @@ if (!process.env.TEST_PACKAGE)
 		assert.equal(context.values.remaining_time_seconds, 540)
 		assert.equal(short(9), false)
 		assert.equal(short(10), true)
+		await instance.configUpdated({ ...config, monitorSlot: 'auto' }, secrets)
+		assert.equal(context.values.remaining_time, 'unknown')
+		assert.equal(short(10), false)
+		const refresh = () => context.actions.refresh.callback({ controlId: 'test' })
+		const check = (id) => context.feedbacks[id].callback({ controlId: 'test' })
+		status = { slot: 'both', thermal: 'warning', power: 'external' }
+		await refresh()
+		assert.equal(context.values.remaining_slot, 'both')
+		assert.equal(context.values.remaining_time_seconds, 540)
+		assert.equal(context.values.external_power, true)
+		assert.equal(check('external'), true)
+		assert.equal(check('dual'), true)
+		assert.equal(check('hot'), true)
+		assert.equal(check('overheat'), false)
+		status = { slot: 1, thermal: 'overheating', power: 'battery' }
+		await refresh()
+		assert.equal(context.values.remaining_time_seconds, 3661)
+		assert.equal(context.values.external_power, false)
+		assert.equal(check('overheat'), true)
+		assert.equal(check('slot2'), false)
 		await context.actions.disconnect.callback({ controlId: 'test' })
 		assert.equal(context.values.remaining_time, 'unknown')
 		assert.equal(context.values.battery, 'unknown')
+		assert.equal(context.values.temperature_warning, 'unknown')
+		assert.equal(context.values.active_card_slot, 'unknown')
+		assert.equal(context.values.external_power, 'unknown')
+		assert.equal(check('hot'), false)
 		assert.equal(short(10), false)
 		assert.equal(low(20), false)
 	})

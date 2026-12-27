@@ -10,4 +10,12 @@ Ready means a known status and enabled control path. Card capacity, temperature 
 
 ## Battery and remaining movie time
 
-Select the monitored card manually (default slot 1). The selection does not change camera settings or follow relay switching. Drag battery and remaining from Camera Status. Edit the feedback thresholds on each button (defaults below 20% and 10 minutes). Unknown values suppress warnings. Compare the experimental readings with the camera before relying on them. Zero does not identify a full or missing card.
+Select a fixed card (default slot 1) or Auto to follow the reported movie destination. Simultaneous mode uses the shorter of two known times. Missing destination in Auto gives unknown. Drag battery and remaining from Camera Status. Edit the feedback thresholds on each button (defaults below 20% and 10 minutes). Unknown values suppress warnings. Compare the experimental readings with the camera before relying on them. Zero does not identify a full or missing card.
+
+## Camera Status presets
+
+- slot shows the reported movie destination, even when idle. Check the physical tally separately.
+- power shows the reported supply. A USB setting alone cannot confirm external power.
+- thermal shows normal, yellow warning or red overheating when the camera exposes a recognized state. Always follow camera warnings. Unknown means monitoring is unavailable.
+
+These three mappings are experimental. A lost connection clears all three.

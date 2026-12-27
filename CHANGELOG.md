@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.4 · 2026-12-27
+
+- Add movie destination, automatic remaining time selection, power and thermal indicators with diagnostic values and three status presets.
+
 ## 0.1.0-dev.3 · 2026-12-27
 
 - Read Sony battery percentage and per-slot remaining movie capacity. Add a manual monitor slot, remaining time preset and configurable low-time warning.

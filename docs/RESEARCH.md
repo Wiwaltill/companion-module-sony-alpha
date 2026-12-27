@@ -44,3 +44,11 @@ include base 2.1.3 on Node 26. The [German manual](https://helpguide.sony.net/il
 ## Battery and movie capacity · 2026-12-27
 
 [libgphoto2 ptp.h](https://github.com/gphoto/libgphoto2/blob/master/camlibs/ptp2/ptp.h) maps D218 to battery and D24A/D258 to shooting time. D249/D257 count stills. [A6300 observations](https://github.com/Indukto/sony-liveview-usb) describe signed battery percentages. The public alpha2go a6700 fixture decodes D218 as 57 and D24A as zero, with no D258. The [SDK reference mirror](https://www.scribd.com/document/846150304/Camera-Remote-SDK-API-Reference-v1-12-00) describes MediaSLOT1/2 RemainingTime in seconds. Applying SDK units to raw PTP is provisional pending ILCE-7M4 display comparison. Suppress 0xFFFFFFFF conservatively. Zero alone cannot distinguish absent and full cards.
+
+## Movie destination, power and thermal signals · 2026-12-27
+
+The MIT-licensed [property mapping](https://github.com/mikefsq/ptp/blob/0fe3c68516f8c0fe89c963437bbc385d68620b25/sony/props_gen.go) and [SDK enum catalog](https://github.com/mikefsq/ptp/blob/0fe3c68516f8c0fe89c963437bbc385d68620b25/sony/values_gen.go) provide cross-model evidence. The following raw mappings require verification on ILCE-7M4 over Wi-Fi.
+
+- D160 Movie_RecordingMedia with CrRecordingMediaMovie selects slot 1, 2 or simultaneous (257). D15F applies to stills. Destination does not prove a file is being written or that relay transitions are reported.
+- D03A PowerSource reports DC, battery or PoE. D20E BatteryLevel has explicit SDK supply indicators 65536–65541. Smaller battery bar counts alone cannot rule out external power. Some bodies expose only an 8-bit D20E, which cannot carry these SDK values. D150 is a preference. No charging or connected-cable inference.
+- D251 DeviceOverheatingState uses SDK stages 0, 1, 2. The public alpha2go a6700 sample contains D251=0 and D20E=6, with no D160 or D03A. No Celsius reading or firmware-specific trip point inferred.

@@ -21,3 +21,7 @@ Next verify clip integrity and a second body independently before grouped operat
 ## 0.1.0-dev.3
 
 Battery and remaining movie time reuse each property snapshot. Decoder, manual slot selection, thresholds and disconnect behavior passed automated checks. The operator confirmed that Companion matched the display of one ILCE-7M4 at 91% battery, 07:15:47 remaining on slot 1 and 04:56:21 on slot 2. The operator confirmed that remaining time updated continuously during recording. Warning thresholds still need hardware tests. Second camera unavailable.
+
+## 0.1.0-dev.4
+
+Added experimental movie routing with optional automatic remaining time selection, supply detection and thermal warnings. All use the existing read-only snapshot. Tests cover synthetic states, missing data, disconnect and warning feedbacks. No hardware validation for these new fields. Collect raw and interpreted readings with and without external power and compare the reported movie slot with the body. Never deliberately overheat equipment.

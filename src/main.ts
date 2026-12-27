@@ -24,8 +24,18 @@ function duration(seconds: number | undefined): string {
 		.join(':')
 }
 type Variables = {
+	active_card_slot: number | string
+	power_source: string
+	external_power: boolean | string
+	temperature_status: string
+	temperature_warning: boolean | string
+	overheating: boolean | string
+	movie_slot_raw: number | string
+	power_source_raw: number | string
+	battery_level_raw: number | string
+	temperature_raw: number | string
 	battery_display: string
-	remaining_slot: number
+	remaining_slot: number | string
 	remaining_time: string
 	remaining_time_seconds: number | string
 	card_slot_1_remaining_time: string
@@ -62,6 +72,13 @@ type Flag =
 	| 'starting'
 	| 'stopping'
 	| 'idle'
+	| 'slot1'
+	| 'slot2'
+	| 'dual'
+	| 'external'
+	| 'hot'
+	| 'overheat'
+	| 'normalTemp'
 type Schema = {
 	config: Config
 	secrets: Secrets
@@ -111,10 +128,11 @@ export default class Sony extends InstanceBase<Schema> {
 			{
 				type: 'dropdown',
 				id: 'monitorSlot',
-				label: 'Card for remaining time and warning (manual selection)',
+				label: 'Card for remaining time and warning',
 				width: 12,
 				default: '1',
 				choices: [
+					{ id: 'auto', label: 'Auto – movie destination (both: shorter time)' },
 					{ id: '1', label: 'Slot 1' },
 					{ id: '2', label: 'Slot 2' },
 				],
@@ -180,9 +198,25 @@ export default class Sony extends InstanceBase<Schema> {
 		this.session?.disconnect()
 		this.session = undefined
 	}
+	private get monitoredSlot() {
+		if (this.config?.monitorSlot === 'auto') return this.session?.snapshot?.slot
+		return this.config?.monitorSlot === '2' ? 2 : 1
+	}
 	private get remaining() {
 		const snapshot = this.session?.snapshot
-		return this.config?.monitorSlot === '2' ? snapshot?.slot2 : snapshot?.slot1
+		if (!snapshot) return undefined
+		switch (this.monitoredSlot) {
+			case 1:
+				return snapshot.slot1
+			case 2:
+				return snapshot.slot2
+			case 'both':
+				return snapshot.slot1 === undefined || snapshot.slot2 === undefined
+					? undefined
+					: Math.min(snapshot.slot1, snapshot.slot2)
+			default:
+				return undefined
+		}
 	}
 	private render() {
 		const s = this.session,
@@ -191,9 +225,20 @@ export default class Sony extends InstanceBase<Schema> {
 			r = s?.snapshot?.recording,
 			error = s?.error ?? ''
 		const recording = r === undefined ? 'unknown' : r ? 'active' : 'inactive'
+		const reading = s?.snapshot
 		const values: Variables = {
+			active_card_slot: reading?.slot ?? 'unknown',
+			power_source: reading?.power ?? 'unknown',
+			external_power: reading?.power === undefined ? 'unknown' : reading.power !== 'battery',
+			temperature_status: reading?.thermal ?? 'unknown',
+			temperature_warning: reading?.thermal === undefined ? 'unknown' : reading.thermal !== 'normal',
+			overheating: reading?.thermal === undefined ? 'unknown' : reading.thermal === 'overheating',
+			movie_slot_raw: reading?.slotRaw ?? 'unknown',
+			power_source_raw: reading?.sourceRaw ?? 'unknown',
+			battery_level_raw: reading?.levelRaw ?? 'unknown',
+			temperature_raw: reading?.heatRaw ?? 'unknown',
 			battery_display: s?.snapshot?.battery === undefined ? 'unknown' : s.snapshot.battery + '%',
-			remaining_slot: this.config.monitorSlot === '2' ? 2 : 1,
+			remaining_slot: this.monitoredSlot ?? 'unknown',
 			remaining_time: duration(this.remaining),
 			remaining_time_seconds: this.remaining ?? 'unknown',
 			card_slot_1_remaining_time: duration(s?.snapshot?.slot1),
@@ -286,6 +331,25 @@ export default class Sony extends InstanceBase<Schema> {
 			starting: flag('Starting', orange, (s) => s.pending === 'starting'),
 			stopping: flag('Stopping', orange, (s) => s.pending === 'stopping'),
 			idle: flag('Ready to start', dark, (s) => s.ready && s.snapshot?.recording === false),
+			slot1: flag(
+				'Movie destination includes slot 1',
+				green,
+				(s) => s.snapshot?.slot === 1 || s.snapshot?.slot === 'both',
+			),
+			slot2: flag(
+				'Movie destination includes slot 2',
+				green,
+				(s) => s.snapshot?.slot === 2 || s.snapshot?.slot === 'both',
+			),
+			dual: flag('Simultaneous movie recording selected', green, (s) => s.snapshot?.slot === 'both'),
+			external: flag('External Power Connected', green, (s) => !!s.snapshot?.power && s.snapshot.power !== 'battery'),
+			normalTemp: flag('No temperature warning reported', green, (s) => s.snapshot?.thermal === 'normal'),
+			hot: flag(
+				'Temperature Warning',
+				orange,
+				(s) => s.snapshot?.thermal === 'warning' || s.snapshot?.thermal === 'overheating',
+			),
+			overheat: flag('Overheating Warning', red, (s) => s.snapshot?.thermal === 'overheating'),
 			shortTime: {
 				name: 'Remaining Recording Time Below Threshold (selected slot)',
 				type: 'boolean',
@@ -317,7 +381,17 @@ export default class Sony extends InstanceBase<Schema> {
 			recording_pending: 'Awaiting confirmation',
 			battery: 'Battery (%)',
 			battery_display: 'Battery with unit',
-			remaining_slot: 'Manually monitored slot',
+			active_card_slot: 'Movie recording destination',
+			power_source: 'Reported power source',
+			external_power: 'External power',
+			temperature_status: 'Thermal state',
+			temperature_warning: 'Temperature warning or overheating',
+			overheating: 'Overheating',
+			movie_slot_raw: 'Raw D160',
+			power_source_raw: 'Raw D03A',
+			battery_level_raw: 'Raw D20E',
+			temperature_raw: 'Raw D251',
+			remaining_slot: 'Monitored slot',
 			remaining_time: 'Selected slot remaining (HH:MM:SS)',
 			remaining_time_seconds: 'Selected slot remaining (seconds)',
 			card_slot_1_remaining_time: 'Slot 1 remaining (HH:MM:SS)',
@@ -360,7 +434,17 @@ export default class Sony extends InstanceBase<Schema> {
 								paint('starting', orange, 'STARTING'),
 								paint('stopping', orange, 'STOPPING'),
 							]
-						: [paint('connected', green)]),
+						: id === 'thermal'
+							? [
+									paint('normalTemp', green, 'TEMP\nOK'),
+									paint('hot', 0xffcc00, 'TEMP\nWARN', 0),
+									paint('overheat', red, 'OVER\nHEAT'),
+								]
+							: id === 'power'
+								? [paint('external', green)]
+								: id === 'slot'
+									? [paint('slot1', green), paint('slot2', green)]
+									: [paint('connected', green)]),
 					...(action === 'smart' ? [paint('confirm', orange, 'STOP REC?')] : []),
 					...(id === 'remaining'
 						? [{ feedbackId: 'shortTime' as const, options: { minutes: 10 }, style: { bgcolor: 0xffcf00, color: 0 } }]
@@ -379,6 +463,9 @@ export default class Sony extends InstanceBase<Schema> {
 		add('stop', '■ STOP', 'stop', true)
 		add('toggle', '● / ■', 'toggle', true)
 		add('status', '$(sony:recording_status)', undefined, true)
+		add('thermal', 'TEMP\n$(sony:temperature_status)')
+		add('power', 'POWER\n$(sony:power_source)')
+		add('slot', 'CARD\n$(sony:active_card_slot)')
 		add('battery', 'BAT\n$(sony:battery_display)')
 		add('remaining', 'CARD $(sony:remaining_slot)\n$(sony:remaining_time)')
 		add('overview', '$(sony:camera_name)\n$(sony:recording_status)', undefined, true)
@@ -394,7 +481,15 @@ export default class Sony extends InstanceBase<Schema> {
 					definitions: [
 						group('combined', 'Combined Controls', ['smart', 'overview']),
 						group('movie', 'Recording Controls', ['start', 'stop', 'toggle', 'status']),
-						group('statusGroup', 'Camera Status', ['connection', 'info', 'battery', 'remaining']),
+						group('statusGroup', 'Camera Status', [
+							'connection',
+							'info',
+							'battery',
+							'remaining',
+							'slot',
+							'power',
+							'thermal',
+						]),
 						group('network', 'Connection Controls', ['connect', 'disconnect', 'reconnect', 'refresh']),
 					],
 				},

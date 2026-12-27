@@ -15,6 +15,13 @@ test('binary descriptors, unknown codes and malformed data', () => {
 	for (const raw of [0, 1, 2, 255]) {
 		const data = Buffer.concat([long(2), long(0), prop(0xd21d, raw), prop(0x5001, 18)])
 		assert.deepEqual(properties(data), {
+			slot: undefined,
+			power: undefined,
+			thermal: undefined,
+			slotRaw: undefined,
+			sourceRaw: undefined,
+			levelRaw: undefined,
+			heatRaw: undefined,
 			recording: [false, true][raw],
 			battery: 18,
 			slot1: undefined,
@@ -76,4 +83,53 @@ test('Sony signed battery percent and independent unsigned movie capacities', ()
 	assert.equal(sample(101, 0, 0).battery, undefined)
 	assert.equal(sample(0, 0xffffffff, 0).slot1, undefined)
 	assert.equal(sample(0, 0, 0).battery, 0)
+})
+function statusSample(entries) {
+	return properties(
+		Buffer.concat([
+			long(entries.length),
+			long(0),
+			...entries.flatMap(([code, value]) => [word(code), word(6), word(0), long(0), long(value), Buffer.of(0)]),
+		]),
+	)
+}
+test('movie routing ignores stills, USB preference and recording capacity', () => {
+	for (const [raw, slot] of [
+		[1, 1],
+		[2, 2],
+		[257, 'both'],
+		[258, undefined],
+	]) {
+		const sample = statusSample([
+			[0xd160, raw],
+			[0xd15f, 1],
+			[0xd150, 1],
+			[0xd258, 100],
+		])
+		assert.equal(sample.slot, slot)
+		assert.equal(sample.power, undefined)
+	}
+})
+test('external supply indicators and source codes', () => {
+	for (const [raw, power] of [
+		[1, 'dc'],
+		[2, 'battery'],
+		[3, 'poe'],
+		[255, undefined],
+	])
+		assert.equal(statusSample([[0xd03a, raw]]).power, power)
+	for (const level of [65536, 65541]) assert.equal(statusSample([[0xd20e, level]]).power, 'external')
+	assert.equal(statusSample([[0xd20e, 5]]).power, undefined)
+})
+test('temperature warning stages and unrecognized values', () => {
+	for (const [raw, expected] of [
+		[0, 'normal'],
+		[1, 'warning'],
+		[2, 'overheating'],
+		[3, undefined],
+	]) {
+		const sample = statusSample([[0xd251, raw]])
+		assert.equal(sample.thermal, expected)
+		assert.equal(sample.heatRaw, raw)
+	}
 })
