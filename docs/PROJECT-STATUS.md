@@ -10,4 +10,6 @@ One ILCE-7M4 connected over shared Wi-Fi after Companion import. Manual recordin
 
 Earlier Wi-Fi losses made the camera unreachable from the Mac. The cause remains unknown. This short run does not establish production reliability. Start and stop still use a status-guarded movie button.
 
-Next verify repeated Start and Stop, smart confirmation expiry, clip integrity and a second body independently before grouped operation. Record versions and run an event-length rehearsal. Keep writes disabled on new bodies through the manual checks in HARDWARE-TEST.md.
+The operator also confirmed Smart Recording on the same body. One press started recording. The stop prompt expired after five seconds with recording still active. Two presses within the window stopped recording.
+
+Next verify repeated Start and Stop, clip integrity and a second body independently before grouped operation. Record versions and run an event-length rehearsal. Keep writes disabled on new bodies through the manual checks in HARDWARE-TEST.md.
