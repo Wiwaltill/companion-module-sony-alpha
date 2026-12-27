@@ -1,14 +1,14 @@
 # Compatibility
 
-| Scope                                                   | Documented              | Implemented               | Mock / automated         | Physical test |
-| ------------------------------------------------------- | ----------------------- | ------------------------- | ------------------------ | ------------- |
-| Companion 5.1.0 Node 26                                 | Host and template       | Yes                       | Host wrapper and package | UI pending    |
-| ILCE-7M4 via AP                                         | Sony remote shooting    | Experimental SSH + PTP/IP | Local SSH fixture        | Unknown       |
-| Status and movie control                                | Cross-model evidence    | Gated                     | Synthetic and controller | Unknown       |
-| Two bodies                                              | Independent connections | Yes                       | Two clients              | Unknown       |
-| Battery                                                 | PTP 5001                | Conditional               | Decoder                  | Unknown       |
-| USB, Ethernet, legacy pairing                           | Outside target          | Unsupported               | None                     | None          |
-| Other bodies, lens control, storage, timer, temperature | Model dependent         | Unsupported               | None                     | None          |
+| Scope                                                   | Documented              | Implemented               | Mock / automated         | Physical test                              |
+| ------------------------------------------------------- | ----------------------- | ------------------------- | ------------------------ | ------------------------------------------ |
+| Companion 5.1.0 Node 26                                 | Host and template       | Yes                       | Host wrapper and package | UI pending                                 |
+| ILCE-7M4 via AP                                         | Sony remote shooting    | Experimental SSH + PTP/IP | Local SSH fixture        | One body passed                            |
+| Status and movie control                                | Cross-model evidence    | Gated                     | Synthetic and controller | Manual status and remote start/stop passed |
+| Two bodies                                              | Independent connections | Yes                       | Two clients              | Unknown                                    |
+| Battery                                                 | PTP 5001                | Conditional               | Decoder                  | Unknown                                    |
+| USB, Ethernet, legacy pairing                           | Outside target          | Unsupported               | None                     | None                                       |
+| Other bodies, lens control, storage, timer, temperature | Model dependent         | Unsupported               | None                     | None                                       |
 
 ## Variables
 
