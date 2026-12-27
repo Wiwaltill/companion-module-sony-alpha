@@ -54,3 +54,7 @@ The MIT-licensed [property mapping](https://github.com/mikefsq/ptp/blob/0fe3c685
 - D251 DeviceOverheatingState uses SDK stages 0, 1, 2. The public alpha2go a6700 sample contains D251=0 and D20E=6, with no D160 or D03A. No Celsius reading or firmware-specific trip point inferred.
 
 An operator comparison on one ILCE-7M4 showed D20E 15 with USB-C connected and 7 disconnected at the same indicated charge. Use only these two observations when D03A is absent. This is a connection indicator, not proof of charging, delivered power or a general bit encoding.
+
+## Elapsed recording time
+
+The [Sony TC/UB guide](https://helpguide.sony.net/ilc/2110/v1/en/contents/TP1000649030.html) documents preset and free-running timecode. Neither establishes the current clip's duration. No verified ILCE-7M4 live elapsed movie duration was found in the [PTP property catalog](https://github.com/mikefsq/ptp/blob/0fe3c68516f8c0fe89c963437bbc385d68620b25/sony/props_gen.go) or [libgphoto2 definitions](https://github.com/gphoto/libgphoto2/blob/master/camlibs/ptp2/ptp.h). Card capacity and interval movie duration serve different purposes. Use local monotonic elapsed time only after an observed recording transition.

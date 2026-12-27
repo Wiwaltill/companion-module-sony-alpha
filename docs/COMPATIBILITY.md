@@ -6,6 +6,7 @@
 | ILCE-7M4 via AP                                   | Sony remote shooting    | Experimental SSH + PTP/IP | Local SSH fixture          | One body passed                            |
 | Status and movie control                          | Cross-model evidence    | Gated                     | Synthetic and controller   | Manual status and remote start/stop passed |
 | Smart Recording                                   | Module behavior         | Yes                       | Controller timers          | Start, expiry and confirmed stop passed    |
+| Recording timer                                   | Local estimate          | Yes                       | Timer and module tests     | Pending                                    |
 | Repeated Start and Stop                           | Module behavior         | Yes                       | Controller tests           | Passed at 3 s and in rapid bursts of three |
 | Disable and re-enable connection during recording | Module lifecycle        | Yes                       | Controller tests           | Continuous recording, REC restored         |
 | MacBook Wi-Fi off for 15 seconds during recording | Auto reconnect          | Yes                       | Controller tests           | Continuous recording, REC auto-restored    |
@@ -17,7 +18,7 @@
 | Battery                                           | D218 or 5001            | Conditional               | Decoder                    | Display matched at 91%                     |
 | Remaining time                                    | D24A and D258           | Experimental              | Decoder and feedback tests | Both slots matched. Live updates confirmed |
 | USB, Ethernet, legacy pairing                     | Outside target          | Unsupported               | None                       | None                                       |
-| Other bodies, lens control, storage, timer        | Model dependent         | Unsupported               | None                       | None                                       |
+| Other bodies, lens control, storage               | Model dependent         | Unsupported               | None                       | None                                       |
 
 ## Variables
 
@@ -33,6 +34,9 @@ All camera-derived fields are experimental on ILCE-7M4 only. Other models are re
 | last_error                                                                                     | sanitized string, empty when clear               | reason until next attempt    |
 | recording                                                                                      | boolean or string unknown                        | unknown                      |
 | recording_status                                                                               | string active / inactive / unknown               | unknown                      |
+| recording_time                                                                                 | ~HH:MM:SS estimate, 00:00:00 idle or unknown     | unknown                      |
+| recording_time_seconds                                                                         | estimated seconds, 0 idle or unknown             | unknown                      |
+| recording_time_source                                                                          | estimated, idle or unknown                       | unknown                      |
 | recording_raw                                                                                  | numeric D21D or unknown                          | unknown                      |
 | recording_available                                                                            | boolean, experimental control gate only          | false                        |
 | recording_pending                                                                              | boolean                                          | false                        |
@@ -47,4 +51,4 @@ All camera-derived fields are experimental on ILCE-7M4 only. Other models are re
 | remaining_time, card_slot_1_remaining_time, card_slot_2_remaining_time                         | selected or individual movie capacity, HH:MM:SS  | unknown                      |
 | remaining_time_seconds, card_slot_1_remaining_time_seconds, card_slot_2_remaining_time_seconds | numeric seconds                                  | unknown                      |
 
-Availability cannot guarantee card readiness. Unknown battery never triggers a low threshold. No estimated recording duration.
+Availability cannot guarantee card readiness. Unknown battery never triggers a low threshold. Recording time is a local estimate, not the clip metadata.

@@ -31,6 +31,12 @@ test('Companion definitions, feedback values, configuration replacement and shut
 	await instance.init({ name: 'Left' }, true, {})
 	assert.equal(instance.getConfigFields().find((f) => f.id === 'password').type, 'secret-text')
 	assert.equal(context.values.recording, 'unknown')
+	assert.equal(context.values.recording_time, 'unknown')
+	for (const id of ['timer', 'smart']) {
+		const active = context.presets[id].feedbacks.find((f) => f.feedbackId === 'active')
+		assert.ok(active.style.text.includes('$(sony:recording_time)'))
+	}
+	assert.deepEqual(context.presets.timer.steps, [])
 	assert.equal(context.feedbacks.unknown.callback({}), true)
 	for (const preset of Object.values(context.presets)) {
 		for (const f of preset.feedbacks) assert.ok(context.feedbacks[f.feedbackId])
@@ -66,7 +72,7 @@ test('5.1.0 host wrapper accepts the presets and secret field', async () => {
 	try {
 		await wrapper.init({ label: 'sony1', config: {}, secrets: {}, isFirstInit: true, lastUpgradeIndex: -1 })
 		assert.ok((await wrapper.getConfigFields()).some((f) => f.type === 'secret-text'))
-		assert.equal(Object.keys(calls.setPresetDefinitions[1]).length, 17)
+		assert.equal(Object.keys(calls.setPresetDefinitions[1]).length, 18)
 	} finally {
 		await wrapper.destroy()
 	}
@@ -77,11 +83,11 @@ if (!process.env.TEST_PACKAGE)
 		t.mock.method(Camera.prototype, 'open', async () => ({ model: 'ILCE-7M4', canToggle: true }))
 		let status = {}
 		t.mock.method(Camera.prototype, 'read', async () => ({
-			...status,
 			battery: 19,
 			slot1: 3661,
 			slot2: 540,
 			recording: false,
+			...status,
 		}))
 		t.mock.method(Camera.prototype, 'close', () => {})
 		const context = {
@@ -139,8 +145,13 @@ if (!process.env.TEST_PACKAGE)
 		assert.equal(context.values.external_power, false)
 		assert.equal(check('overheat'), true)
 		assert.equal(check('slot2'), false)
+		status = { recording: true }
+		await refresh()
+		assert.equal(context.values.recording_time_source, 'estimated')
+		assert.equal(context.values.recording_time, '~00:00:00')
 		await context.actions.disconnect.callback({ controlId: 'test' })
 		assert.equal(context.values.remaining_time, 'unknown')
+		assert.equal(context.values.recording_time, 'unknown')
 		assert.equal(context.values.battery, 'unknown')
 		assert.equal(context.values.temperature_warning, 'unknown')
 		assert.equal(context.values.active_card_slot, 'unknown')

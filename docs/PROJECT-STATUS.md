@@ -31,3 +31,7 @@ Added experimental movie routing with optional automatic remaining time selectio
 Added a provisional ILCE-7M4 power fallback for paired USB-C observations. The operator confirmed that external_power switched to true with USB-C connected and false when disconnected on one ILCE-7M4. Other battery levels remain unverified. This test did not measure charging or power delivery.
 
 The operator confirmed that active_card_slot followed a manual change of movie destination from slot 1 to slot 2. With Auto selected, remaining_time also followed the selected movie destination between slots 1 and 2. With simultaneous movie recording selected, the operator confirmed that active_card_slot showed both and remaining_time displayed the shorter of the two card times. File integrity on both cards remains unverified.
+
+## 0.1.0-dev.6
+
+Added a local recording estimate to smart and timer presets. No verified camera clock for clip duration found. Timer tests cover independent instances, repeated samples, time jumps, unknown states and reconnect. Real Stream Deck rendering and timing remain to be checked. Re-add presets to update existing layouts.

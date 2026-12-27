@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.6 · 2026-12-27
+
+- Add an estimated elapsed recording timer, three variables and an updated Smart Recording preset.
+
 ## 0.1.0-dev.5 · 2026-12-27
 
 - Add a model-specific USB-C indicator fallback when the camera omits its power source.

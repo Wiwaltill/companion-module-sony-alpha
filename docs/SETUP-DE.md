@@ -13,7 +13,7 @@ Zuerst nur eine Kamera testen. Firmwareversion und Companion-Version aufschreibe
 ## Modul installieren
 
 1. Companion auf dem Mac starten, lokale Weboberfläche öffnen und die bestehende Konfiguration sichern. Bei einem GitHub-Artefakt nur die äußere ZIP entpacken. Falls Safari die .tgz entpackt, automatisches Öffnen deaktivieren und erneut herunterladen.
-2. Unter **Modules → Import module package** die Datei **sony-alpha-0.1.0-dev.5.tgz** auswählen. Für einen lokalen Build liegt sie direkt im Projektordner. Node.js und ein separates Hilfsprogramm sind für den Import nicht erforderlich.
+2. Unter **Modules → Import module package** die Datei **sony-alpha-0.1.0-dev.6.tgz** auswählen. Für einen lokalen Build liegt sie direkt im Projektordner. Node.js und ein separates Hilfsprogramm sind für den Import nicht erforderlich.
 3. Unter **Connections → Add connection** nach Sony Alpha suchen, **Sony / Alpha Cameras** und die importierte Version auswählen. Instanzlabel **sony1** vergeben. Camera name benennt die Kamera für die Anzeige.
 4. Adresse ohne Protokollpräfix, Benutzername, Kamerapasswort und vollständigen Fingerabdruck einschließlich SHA256: eintragen. Automatische Wiederverbindung aktiviert lassen. **Enable experimental movie button** ausgeschaltet lassen. Speichern.
 5. Bei fehlender Verbindung den Zugriff von Companion auf das lokale Netzwerk in macOS prüfen. Bei abweichendem Fingerabdruck Adresse und Gerät erneut vergleichen. Niemals einen fremden Schlüssel übernehmen. Bei Fehlern Firmware und genaue Fehlermeldung ohne Zugangsdaten notieren.
@@ -30,7 +30,7 @@ Zuerst nur eine Kamera testen. Firmwareversion und Companion-Version aufschreibe
 
 ## Akku und Restzeit ab dev.3
 
-Das neue Paket bei gestoppter Aufnahme importieren und bei der bestehenden Verbindung die Version 0.1.0-dev.5 wählen. Unter **Card for remaining time and warning** den tatsächlich genutzten Slot wählen. Standard ist Slot 1. Die Option Auto folgt dem gemeldeten Videoziel. Bei paralleler Aufnahme gilt die kürzere der beiden bekannten Restzeiten. Fehlt das Ziel, bleibt die automatische Anzeige auf unknown.
+Das neue Paket bei gestoppter Aufnahme importieren und bei der bestehenden Verbindung die Version 0.1.0-dev.6 wählen. Unter **Card for remaining time and warning** den tatsächlich genutzten Slot wählen. Standard ist Slot 1. Die Option Auto folgt dem gemeldeten Videoziel. Bei paralleler Aufnahme gilt die kürzere der beiden bekannten Restzeiten. Fehlt das Ziel, bleibt die automatische Anzeige auf unknown.
 
 Unter **Presets → Sony Alpha → Camera Status** die Tasten **battery** und **remaining** auf freie Plätze ziehen. Die gelben Warnungen greifen unter 20 Prozent und unter 10 Minuten. Die Grenzen lassen sich in den Feedbacks ändern. Bei unbekannten Werten erscheint keine Warnung.
 
@@ -43,3 +43,11 @@ Bei gestoppter Aufnahme unter **Camera Status** die Presets **slot**, **power** 
 1. Videoziel an der Kamera ablesen. Falls zwei Karten verfügbar sind, im Leerlauf zwischen Slot 1 und 2 wechseln und anschließend die ursprüngliche Einstellung wiederherstellen. Mit active_card_slot vergleichen. Die Zielauswahl belegt keinen tatsächlichen Schreibvorgang.
 2. Mit eingesetztem Akku zunächst im Akkubetrieb und dann mit geeigneter externer Stromversorgung vergleichen. power_source und external_power prüfen. Eine aktivierte USB-Option allein liefert keinen Nachweis.
 3. Im normalen Betrieb temperature_status prüfen. unknown bedeutet fehlende Überwachung. Keine Überhitzung provozieren. Warnungen auf dem Kameradisplay haben Vorrang.
+
+## Aufnahmetimer ab dev.6
+
+1. Bei gestoppter Aufnahme das Paket importieren und die neue Version in der bestehenden Verbindung auswählen.
+2. Unter **Combined Controls** das Preset **smart** neu auf eine freie Taste ziehen. Bereits platzierte Tasten behalten ihr Layout. Für eine reine Anzeige unter **Recording Controls** das Preset **timer** verwenden.
+3. Im Standby erscheint auf der Timer-Taste 00:00:00. Nach einem bestätigten Start erscheint beispielsweise ~00:01:23. Das Zeichen ~ kennzeichnet eine lokale Schätzung ab der ersten aktiven Statusmeldung. Der Timer misst die laufende Sitzung, keine exakte Dateidauer.
+4. Eine Minute aufnehmen und mit dem Kameradisplay vergleichen. Bei manueller Bedienung kann die Anzeige durch das Abfrageintervall verzögert sein. Nach bestätigtem Stopp muss sie auf null springen. Auch direkt an der Kamera testen.
+5. Bei Verbindungsverlust wird die Dauer verworfen. Bei Wiederverbindung in eine laufende Aufnahme erscheint REC mit unknown bis zum nächsten beobachteten Stopp und Neustart.

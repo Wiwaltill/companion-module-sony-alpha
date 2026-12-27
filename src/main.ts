@@ -1,3 +1,4 @@
+import { duration, RecordingTimer, type TimerValues } from './timer.js'
 import {
 	InstanceBase,
 	InstanceStatus,
@@ -17,13 +18,7 @@ type Config = Options & {
 }
 type Secrets = { password: string }
 type Action = Command | 'connect' | 'disconnect' | 'reconnect' | 'refresh'
-function duration(seconds: number | undefined): string {
-	if (seconds === undefined) return 'unknown'
-	return [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
-		.map((n) => String(n).padStart(2, '0'))
-		.join(':')
-}
-type Variables = {
+type Variables = TimerValues & {
 	active_card_slot: number | string
 	power_source: string
 	external_power: boolean | string
@@ -104,6 +99,7 @@ export const UpgradeScripts = []
 export default class Sony extends InstanceBase<Schema> {
 	private session?: Controller
 	private config!: Config
+	private readonly timer = new RecordingTimer((values) => this.setVariableValues(values))
 	private previous = ''
 	private logged = 0
 	constructor(internal: unknown) {
@@ -227,6 +223,7 @@ export default class Sony extends InstanceBase<Schema> {
 		const recording = r === undefined ? 'unknown' : r ? 'active' : 'inactive'
 		const reading = s?.snapshot
 		const values: Variables = {
+			...this.timer.observe(r),
 			active_card_slot: reading?.slot ?? 'unknown',
 			power_source: reading?.power ?? 'unknown',
 			external_power: reading?.power === undefined ? 'unknown' : reading.power !== 'battery',
@@ -377,6 +374,9 @@ export default class Sony extends InstanceBase<Schema> {
 			last_error: 'Last error',
 			recording: 'Recording',
 			recording_status: 'Recording status',
+			recording_time: 'Estimated elapsed time (~HH:MM:SS)',
+			recording_time_seconds: 'Estimated elapsed time (seconds)',
+			recording_time_source: 'Timer source (estimated, idle or unknown)',
 			recording_available: 'Control enabled and supported',
 			recording_pending: 'Awaiting confirmation',
 			battery: 'Battery (%)',
@@ -430,7 +430,11 @@ export default class Sony extends InstanceBase<Schema> {
 									action === 'smart' ? '●\nSTART REC' : undefined,
 									action === 'smart' ? 0xff3845 : 0xffffff,
 								),
-								paint('active', red, action === 'smart' ? '●\nREC' : undefined),
+								paint(
+									'active',
+									red,
+									action === 'smart' || id === 'timer' ? '● REC\n$(sony:recording_time)' : undefined,
+								),
 								paint('starting', orange, 'STARTING'),
 								paint('stopping', orange, 'STOPPING'),
 							]
@@ -462,6 +466,7 @@ export default class Sony extends InstanceBase<Schema> {
 		add('start', '● START', 'start', true)
 		add('stop', '■ STOP', 'stop', true)
 		add('toggle', '● / ■', 'toggle', true)
+		add('timer', 'TIMER\n$(sony:recording_time)', undefined, true)
 		add('status', '$(sony:recording_status)', undefined, true)
 		add('thermal', 'TEMP\n$(sony:temperature_status)')
 		add('power', 'POWER\n$(sony:power_source)')
@@ -480,7 +485,7 @@ export default class Sony extends InstanceBase<Schema> {
 					name: 'Sony Alpha',
 					definitions: [
 						group('combined', 'Combined Controls', ['smart', 'overview']),
-						group('movie', 'Recording Controls', ['start', 'stop', 'toggle', 'status']),
+						group('movie', 'Recording Controls', ['start', 'stop', 'toggle', 'status', 'timer']),
 						group('statusGroup', 'Camera Status', [
 							'connection',
 							'info',

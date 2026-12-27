@@ -21,3 +21,7 @@ Select a fixed card (default slot 1) or Auto to follow the reported movie destin
 These three mappings are experimental. A lost connection clears all three.
 
 On ILCE-7M4 a provisional battery indicator mapping can suggest USB-C presence when the source field is absent. Verify on the camera. It cannot confirm charging or power delivery.
+
+## Recording timer
+
+Drag a fresh smart preset or the read-only timer preset. A leading ~ marks local elapsed time since the first active report after idle. The timer updates once per second without extra camera traffic. It can lag by polling and network latency. A stop and restart between polls can go unnoticed. After connecting to an ongoing recording the duration stays unknown. The REC indication still follows the camera. Confirmed idle resets the timer to zero.
