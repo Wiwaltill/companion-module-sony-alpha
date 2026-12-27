@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.0-dev.7 · 2026-12-27
+
+- Shorten the SSH fingerprint label. Both input formats remain supported.
+- Remove the experimental recording switch. Check existing triggers before upgrading previously locked connections.
+
 ## 0.1.0-dev.6 · 2026-12-27
 
 - Add an estimated elapsed recording timer, three variables and an updated Smart Recording preset.

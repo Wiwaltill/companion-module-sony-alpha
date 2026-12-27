@@ -3,9 +3,9 @@
 Use disposable clips, a second observer and no production recording. Keep camera controls accessible. Record date, firmware, Companion and module versions, Mac model, AP and outcome per body. Never collect passwords or authentication screens.
 
 - [ ] Import .tgz locally. Verify connection settings, secret field and all four preset groups.
-- [ ] Begin read-only with one body. A deliberately wrong fingerprint must fail. Restore the exact fingerprint. Confirm model, firmware, serial and advancing last_update. No recording may start.
+- [ ] Begin without triggering actions with one body. A deliberately wrong fingerprint must fail. Restore the exact fingerprint. Confirm model, firmware, serial and advancing last_update. No recording may start.
 - [ ] In Movie mode observe recording_raw and recording_status for ten seconds idle, ten recording and ten idle, using the physical button. Require 0/inactive → 1/active → 0/inactive. Repeat three times. Compare battery with screen. Stop testing writes if unknown, stale or inconsistent.
-- [ ] Enable control only after the above. Check recording_available. Start once, then again after two seconds. Verify one uninterrupted clip. Stop twice. Verify no second clip. Check rapid duplicate presses and compare every indication to camera.
+- [ ] Check recording_available. Start once, then again after two seconds. Verify one uninterrupted clip. Stop twice. Verify no second clip. Check rapid duplicate presses and compare every indication to camera.
 - [ ] Smart start, wait for red, press once, wait six seconds. Recording must continue. Press twice one second apart. Verify stop and play the file.
 - [ ] While recording, arm stop and interrupt Wi-Fi. Expect unknown and loss of confirmation. Reconnect must only observe. Repeat with Companion restart and removal. Check card files afterwards.
 - [ ] Test absent card and a spare already-full card. Observe camera rejection or timeout and no invented success. Do not induce overheating or disconnect power during writes.

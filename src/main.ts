@@ -120,7 +120,7 @@ export default class Sony extends InstanceBase<Schema> {
 			{ type: 'textinput', id: 'name', label: 'Camera name', width: 6, default: 'Sony Alpha' },
 			{ type: 'textinput', id: 'username', label: 'Access authentication user', width: 6 },
 			{ type: 'secret-text', id: 'password', label: 'Camera password', width: 6 },
-			{ type: 'textinput', id: 'fingerprint', label: 'Camera SSH fingerprint (SHA256: prefix optional)', width: 12 },
+			{ type: 'textinput', id: 'fingerprint', label: 'Camera SSH fingerprint', width: 12 },
 			{
 				type: 'dropdown',
 				id: 'monitorSlot',
@@ -138,13 +138,6 @@ export default class Sony extends InstanceBase<Schema> {
 			numeric('retry', 'Initial retry (ms)', 2000, 1000, 60000),
 			numeric('poll', 'Poll interval (ms)', 1000, 500, 5000),
 			numeric('timeout', 'Timeout (ms)', 8000, 2000, 30000),
-			{
-				type: 'checkbox',
-				id: 'enabled',
-				label: 'Enable experimental movie button only after checking manual start AND stop on this camera',
-				width: 12,
-				default: false,
-			},
 		]
 	}
 	async init(config: Config, _first: boolean, secrets: Secrets): Promise<void> {
@@ -377,7 +370,7 @@ export default class Sony extends InstanceBase<Schema> {
 			recording_time: 'Estimated elapsed time (~HH:MM:SS)',
 			recording_time_seconds: 'Estimated elapsed time (seconds)',
 			recording_time_source: 'Timer source (estimated, idle or unknown)',
-			recording_available: 'Control enabled and supported',
+			recording_available: 'Recording control available',
 			recording_pending: 'Awaiting confirmation',
 			battery: 'Battery (%)',
 			battery_display: 'Battery with unit',

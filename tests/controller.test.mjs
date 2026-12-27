@@ -6,13 +6,13 @@ const flush = () => new Promise((resolve) => setImmediate(resolve))
 function setup(t, initial = false, opts = {}) {
 	const device = { value: initial, writes: 0, opens: 0, closes: 0 }
 	const c = new Controller(
-		{ enabled: true, auto: true, poll: 1000, retry: 1000, timeout: 3000, ...opts },
+		{ auto: true, poll: 1000, retry: 1000, timeout: 3000, ...opts },
 		() => ({
 			async open(lost) {
 				device.opens++
 				device.drop = () => lost(new Fault('Connection lost'))
 				if (device.failure) throw device.failure
-				return { canToggle: true }
+				return { canToggle: device.canToggle ?? true }
 			},
 			async read() {
 				return { recording: device.value, battery: 9 }
@@ -66,8 +66,9 @@ test('manual changes, unknown state, stale action and low battery', async (t) =>
 	await c.record('start', 'a')
 	assert.equal(d.writes, 0)
 })
-test('read only by configuration', async (t) => {
-	const [c, d] = setup(t, false, { enabled: false })
+test('unsupported movie control stays locked', async (t) => {
+	const [c, d] = setup(t)
+	d.canToggle = false
 	await c.connect()
 	await c.record('start', 'a')
 	assert.equal(d.writes, 0)

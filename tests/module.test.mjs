@@ -71,7 +71,10 @@ test('5.1.0 host wrapper accepts the presets and secret field', async () => {
 	const wrapper = new InstanceWrapper('sony1', host, Sony, [], '2.1.3')
 	try {
 		await wrapper.init({ label: 'sony1', config: {}, secrets: {}, isFirstInit: true, lastUpgradeIndex: -1 })
-		assert.ok((await wrapper.getConfigFields()).some((f) => f.type === 'secret-text'))
+		const fields = await wrapper.getConfigFields()
+		assert.ok(fields.some((f) => f.type === 'secret-text'))
+		assert.equal(fields.find((f) => f.id === 'fingerprint').label, 'Camera SSH fingerprint')
+		assert.ok(!fields.some((f) => f.id === 'enabled'))
 		assert.equal(Object.keys(calls.setPresetDefinitions[1]).length, 18)
 	} finally {
 		await wrapper.destroy()
@@ -113,6 +116,9 @@ if (!process.env.TEST_PACKAGE)
 		const config = { host: 'localhost', username: 'test', fingerprint: 'A'.repeat(43) },
 			secrets = { password: 'fixture' }
 		await instance.init(config, false, secrets)
+		assert.equal(context.values.recording_available, true)
+		await instance.configUpdated({ ...config, fingerprint: 'SHA256:' + config.fingerprint }, secrets)
+		assert.equal(context.values.recording_available, true)
 		const low = (threshold) => context.feedbacks.low.callback({ options: { threshold } })
 		const short = (minutes) => context.feedbacks.shortTime.callback({ options: { minutes } })
 		assert.equal(context.values.battery_display, '19%')

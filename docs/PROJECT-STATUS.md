@@ -16,7 +16,7 @@ The operator repeated each dedicated action after three seconds on the same body
 
 The operator disabled the Companion connection for ten seconds during recording. The camera recorded continuously and Companion displayed REC again after reactivation. In a separate test, the operator disabled MacBook Wi-Fi for 15 seconds during recording. The camera recorded continuously and Companion automatically displayed REC again after Wi-Fi was restored.
 
-Next verify clip integrity and a second body independently before grouped operation. Record versions and run an event-length rehearsal. Keep writes disabled on new bodies through the manual checks in HARDWARE-TEST.md.
+Next verify clip integrity and a second body independently before grouped operation. Record versions and run an event-length rehearsal. Avoid recording actions on new bodies during the manual checks in HARDWARE-TEST.md.
 
 ## 0.1.0-dev.3
 

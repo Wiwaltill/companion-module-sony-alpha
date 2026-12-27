@@ -1,6 +1,6 @@
 import { Fault } from './protocol.js'
 import type { Camera } from './camera.js'
-export type Options = { auto: boolean; retry: number; poll: number; timeout: number; enabled: boolean }
+export type Options = { auto: boolean; retry: number; poll: number; timeout: number }
 export type Command = 'start' | 'stop' | 'toggle' | 'smart'
 type Client = Pick<Camera, 'open' | 'read' | 'toggle' | 'close'>
 type Snapshot = Awaited<ReturnType<Client['read']>>
@@ -29,12 +29,7 @@ export class Controller {
 		private readonly publish: () => void,
 	) {}
 	get ready(): boolean {
-		return Boolean(
-			this.options.enabled &&
-			this.info?.canToggle &&
-			this.snapshot?.recording !== undefined &&
-			this.state === 'connected',
-		)
+		return Boolean(this.info?.canToggle && this.snapshot?.recording !== undefined && this.state === 'connected')
 	}
 	private disarm() {
 		clearTimeout(this.confirmation)

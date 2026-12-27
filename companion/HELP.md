@@ -2,7 +2,7 @@
 
 Use one connection per camera. Join a common Wi-Fi access point and enable Remote Shoot Function and Access Authentication. Close other camera control clients. Enter the camera address, user, password and exact SHA256 fingerprint shown under Network Option → Access Authen. Info. Never send these details in a support request.
 
-**Start in read-only mode.** Put the camera in Movie mode with a writable card. Compare recording_raw with the screen before, during and after a manual test clip. Expect 0 → 1 → 0. If any value differs or disappears, keep control disabled. Enable the experimental movie button only for supervised testing.
+Recording actions become available automatically on supported cameras with known recording status. Review existing triggers before upgrading. Put the camera in Movie mode with a writable card. Compare recording_raw with the screen before, during and after a manual test clip. Expect 0 → 1 → 0. If any value differs or disappears, avoid remote commands until verified.
 
 Smart shows START REC when idle and enabled. While recording, press twice on the same button within five seconds to stop. Orange indicates a request in progress or a confirmation prompt. Dedicated Stop acts immediately. Never use Toggle to synchronize cameras. Check the camera screen if a command times out. Reconnect reads status without repeating commands. Disconnect suspends retries.
 

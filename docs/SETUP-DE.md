@@ -13,15 +13,15 @@ Zuerst nur eine Kamera testen. Firmwareversion und Companion-Version aufschreibe
 ## Modul installieren
 
 1. Companion auf dem Mac starten, lokale Weboberfläche öffnen und die bestehende Konfiguration sichern. Bei einem GitHub-Artefakt nur die äußere ZIP entpacken. Falls Safari die .tgz entpackt, automatisches Öffnen deaktivieren und erneut herunterladen.
-2. Unter **Modules → Import module package** die Datei **sony-alpha-0.1.0-dev.6.tgz** auswählen. Für einen lokalen Build liegt sie direkt im Projektordner. Node.js und ein separates Hilfsprogramm sind für den Import nicht erforderlich.
+2. Unter **Modules → Import module package** die Datei **sony-alpha-0.1.0-dev.7.tgz** auswählen. Für einen lokalen Build liegt sie direkt im Projektordner. Node.js und ein separates Hilfsprogramm sind für den Import nicht erforderlich.
 3. Unter **Connections → Add connection** nach Sony Alpha suchen, **Sony / Alpha Cameras** und die importierte Version auswählen. Instanzlabel **sony1** vergeben. Camera name benennt die Kamera für die Anzeige.
-4. Adresse ohne Protokollpräfix, Benutzername, Kamerapasswort und vollständigen Fingerabdruck einschließlich SHA256: eintragen. Automatische Wiederverbindung aktiviert lassen. **Enable experimental movie button** ausgeschaltet lassen. Speichern.
+4. Adresse ohne Protokollpräfix, Benutzername, Kamerapasswort und Fingerabdruck mit oder ohne SHA256: eintragen. Automatische Wiederverbindung aktiviert lassen. Aufnahmeaktionen sind bei unterstützter Kamera und bekanntem Status automatisch verfügbar. Vor dem Update bestehende Auslöser prüfen, da die bisherige Sperre entfällt. Speichern.
 5. Bei fehlender Verbindung den Zugriff von Companion auf das lokale Netzwerk in macOS prüfen. Bei abweichendem Fingerabdruck Adresse und Gerät erneut vergleichen. Niemals einen fremden Schlüssel übernehmen. Bei Fehlern Firmware und genaue Fehlermeldung ohne Zugangsdaten notieren.
 
 ## Anzeigen prüfen und Tasten anlegen
 
-1. In den Variablen von sony1 Modell und Firmware kontrollieren. Die Anzeige $(sony1:recording_raw) bei Ruhe, manueller Aufnahme und nach dem Stoppen prüfen. Erwartet wird **0 → 1 → 0**. Bei Abweichung, „unknown“ oder späteren widersprüchlichen Anzeigen die Steuerung gesperrt lassen.
-2. Nur für einen beaufsichtigten Test die experimentelle Steuerung freigeben. **Presets → Sony Alpha → Combined Controls → smart** auf eine freie Taste ziehen. Einmal starten, die Bestätigung am Kameradisplay abwarten. Zum Stoppen zweimal auf derselben Taste im Abstand von etwa einer Sekunde drücken. Nach fünf Sekunden verfällt die Rückfrage.
+1. In den Variablen von sony1 Modell und Firmware kontrollieren. Die Anzeige $(sony1:recording_raw) bei Ruhe, manueller Aufnahme und nach dem Stoppen prüfen. Erwartet wird **0 → 1 → 0**. Bei Abweichung, „unknown“ oder späteren widersprüchlichen Anzeigen keine Aufnahmeaktionen auslösen.
+2. **Presets → Sony Alpha → Combined Controls → smart** auf eine freie Taste ziehen. Einmal starten, die Bestätigung am Kameradisplay abwarten. Zum Stoppen zweimal auf derselben Taste im Abstand von etwa einer Sekunde drücken. Nach fünf Sekunden verfällt die Rückfrage.
 3. Zweite Verbindung als **sony2** mit eigenen Zugangsdaten anlegen. Den vollständigen Einzeltest wiederholen. Keine Verbindungen mit identischer Kamera parallel betreiben.
 4. Auf einer freien Taste unter den Aktionen beim Drücken zweimal **Start Recording** wählen, je einmal für sony1 und sony2. Ohne Verzögerung parallel ausführen. Für eine separate Stopptaste beide **Stop Recording** hinter einer gemeinsamen Bestätigung anordnen. Diese Einzelaktionen stoppen sofort. Details in [ATEM-Integration](ATEM-INTEGRATION.md).
 5. Vor einem Einsatz beide Dateien auf den Speicherkarten kontrollieren. Die Auslösung über WLAN ist nicht bildgenau. Keine gleichzeitige manuelle Bedienung während eines Befehls. Bei Timeout zuerst am Display nachsehen.
@@ -30,7 +30,7 @@ Zuerst nur eine Kamera testen. Firmwareversion und Companion-Version aufschreibe
 
 ## Akku und Restzeit ab dev.3
 
-Das neue Paket bei gestoppter Aufnahme importieren und bei der bestehenden Verbindung die Version 0.1.0-dev.6 wählen. Unter **Card for remaining time and warning** den tatsächlich genutzten Slot wählen. Standard ist Slot 1. Die Option Auto folgt dem gemeldeten Videoziel. Bei paralleler Aufnahme gilt die kürzere der beiden bekannten Restzeiten. Fehlt das Ziel, bleibt die automatische Anzeige auf unknown.
+Das neue Paket bei gestoppter Aufnahme importieren und bei der bestehenden Verbindung die Version 0.1.0-dev.7 wählen. Unter **Card for remaining time and warning** den tatsächlich genutzten Slot wählen. Standard ist Slot 1. Die Option Auto folgt dem gemeldeten Videoziel. Bei paralleler Aufnahme gilt die kürzere der beiden bekannten Restzeiten. Fehlt das Ziel, bleibt die automatische Anzeige auf unknown.
 
 Unter **Presets → Sony Alpha → Camera Status** die Tasten **battery** und **remaining** auf freie Plätze ziehen. Die gelben Warnungen greifen unter 20 Prozent und unter 10 Minuten. Die Grenzen lassen sich in den Feedbacks ändern. Bei unbekannten Werten erscheint keine Warnung.
 
