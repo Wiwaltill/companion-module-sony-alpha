@@ -12,6 +12,6 @@ Earlier Wi-Fi losses made the camera unreachable from the Mac. The cause remains
 
 The operator also confirmed Smart Recording on the same body. One press started recording. The stop prompt expired after five seconds with recording still active. Two presses within the window stopped recording.
 
-The operator repeated each dedicated action after three seconds on the same body. A second Start left recording active and a second Stop left it idle. Rapid presses remain unverified on hardware.
+The operator repeated each dedicated action after three seconds on the same body. A second Start left recording active and a second Stop left it idle. In a separate test, three rapid Start presses followed by three rapid Stop presses produced exactly one video file. The operator confirmed that recording stayed active after repeated starts and idle after repeated stops.
 
 Next verify clip integrity and a second body independently before grouped operation. Record versions and run an event-length rehearsal. Keep writes disabled on new bodies through the manual checks in HARDWARE-TEST.md.

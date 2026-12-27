@@ -6,7 +6,7 @@
 | ILCE-7M4 via AP                                         | Sony remote shooting    | Experimental SSH + PTP/IP | Local SSH fixture        | One body passed                            |
 | Status and movie control                                | Cross-model evidence    | Gated                     | Synthetic and controller | Manual status and remote start/stop passed |
 | Smart Recording                                         | Module behavior         | Yes                       | Controller timers        | Start, expiry and confirmed stop passed    |
-| Repeated Start and Stop                                 | Module behavior         | Yes                       | Controller tests         | Passed at three-second intervals           |
+| Repeated Start and Stop                                 | Module behavior         | Yes                       | Controller tests         | Passed at 3 s and in rapid bursts of three |
 | Two bodies                                              | Independent connections | Yes                       | Two clients              | Unknown                                    |
 | Battery                                                 | PTP 5001                | Conditional               | Decoder                  | Unknown                                    |
 | USB, Ethernet, legacy pairing                           | Outside target          | Unsupported               | None                     | None                                       |
