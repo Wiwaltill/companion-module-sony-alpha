@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.0-dev.2 · 2026-12-27
+
+- Identify invalid fingerprint positions and missing fields. Accept the optional SHA256 prefix while retaining strict host verification.
+
 ## 0.1.0-dev.1 · 2026-12-27
 
 - Added experimental pinned SSH and Sony PTP/IP transport, identity checks and full property polling.

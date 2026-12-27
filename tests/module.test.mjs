@@ -21,7 +21,8 @@ test('Companion definitions, feedback values, configuration replacement and shut
 		setVariableValues(v) {
 			this.values = v
 		},
-		updateStatus(s) {
+		updateStatus(s, message) {
+			this.message = message
 			this.status = s
 		},
 		checkAllFeedbacks() {},
@@ -38,6 +39,14 @@ test('Companion definitions, feedback values, configuration replacement and shut
 	await instance.configUpdated({ name: 'Right' }, {})
 	assert.equal(context.values.camera_name, 'Right')
 	assert.equal(context.values.connected, false)
+	for (const prefix of ['', 'SHA256:']) {
+		const fingerprint = prefix + 'A'.repeat(9) + 'ТЗ' + 'A'.repeat(18) + 'С' + 'A'.repeat(13)
+		await instance.configUpdated({ host: 'localhost', username: 'test', fingerprint }, { password: 'fixture' })
+		assert.match(context.message, /positions 10, 11, 30 /)
+		assert.ok(!context.message.includes(fingerprint))
+	}
+	await instance.configUpdated({ host: 'localhost', username: 'test', fingerprint: 'abc' }, { password: 'fixture' })
+	assert.match(context.message, /received 3/)
 	await instance.destroy()
 })
 test('5.1.0 host wrapper accepts the presets and secret field', async () => {

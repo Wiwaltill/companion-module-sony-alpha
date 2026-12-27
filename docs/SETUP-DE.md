@@ -13,7 +13,7 @@ Zuerst nur eine Kamera testen. Firmwareversion und Companion-Version aufschreibe
 ## Modul installieren
 
 1. Companion auf dem Mac starten, lokale Weboberfläche öffnen und die bestehende Konfiguration sichern. Bei einem GitHub-Artefakt nur die äußere ZIP entpacken. Falls Safari die .tgz entpackt, automatisches Öffnen deaktivieren und erneut herunterladen.
-2. Unter **Modules → Import module package** die Datei **sony-alpha-0.1.0-dev.1.tgz** auswählen. Für einen lokalen Build liegt sie direkt im Projektordner. Node.js und ein separates Hilfsprogramm sind für den Import nicht erforderlich.
+2. Unter **Modules → Import module package** die Datei **sony-alpha-0.1.0-dev.2.tgz** auswählen. Für einen lokalen Build liegt sie direkt im Projektordner. Node.js und ein separates Hilfsprogramm sind für den Import nicht erforderlich.
 3. Unter **Connections → Add connection** nach Sony Alpha suchen, **Sony / Alpha Cameras** und die importierte Version auswählen. Instanzlabel **sony1** vergeben. Camera name benennt die Kamera für die Anzeige.
 4. Adresse ohne Protokollpräfix, Benutzername, Kamerapasswort und vollständigen Fingerabdruck einschließlich SHA256: eintragen. Automatische Wiederverbindung aktiviert lassen. **Enable experimental movie button** ausgeschaltet lassen. Speichern.
 5. Bei fehlender Verbindung den Zugriff von Companion auf das lokale Netzwerk in macOS prüfen. Bei abweichendem Fingerabdruck Adresse und Gerät erneut vergleichen. Niemals einen fremden Schlüssel übernehmen. Bei Fehlern Firmware und genaue Fehlermeldung ohne Zugangsdaten notieren.

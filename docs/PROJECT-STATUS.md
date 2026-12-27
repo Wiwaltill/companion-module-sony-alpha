@@ -7,3 +7,5 @@ Local Apple Silicon verification used Companion's Node 26.15.1 runtime. Type che
 Main uncertainty is cross-model compatibility. The 7 IV may report different controls, state encoding, SSH behavior or no battery value. Direct start/stop is implemented via a status-guarded movie button. Keep control disabled until the manual check. No stable release or library submission.
 
 Next collect firmware, module import outcome, sanitized errors and idle/active/idle recording_raw readings from each camera. See HARDWARE-TEST.md. Ask for the documents in RESEARCH.md if the model differs. Never request credentials.
+
+Development build 2 adds precise configuration diagnostics after a real Companion import exposed non-ASCII fingerprint input. Camera handshake still unverified.

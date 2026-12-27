@@ -85,7 +85,7 @@ export default class Sony extends InstanceBase<Schema> {
 			{ type: 'textinput', id: 'name', label: 'Camera name', width: 6, default: 'Sony Alpha' },
 			{ type: 'textinput', id: 'username', label: 'Access authentication user', width: 6 },
 			{ type: 'secret-text', id: 'password', label: 'Camera password', width: 6 },
-			{ type: 'textinput', id: 'fingerprint', label: 'Camera SSH fingerprint (SHA256:...)', width: 12 },
+			{ type: 'textinput', id: 'fingerprint', label: 'Camera SSH fingerprint (SHA256: prefix optional)', width: 12 },
 			{ type: 'checkbox', id: 'auto', label: 'Auto reconnect', width: 6, default: true },
 			{ type: 'checkbox', id: 'debug', label: 'Log status changes', width: 6, default: false },
 			numeric('retry', 'Initial retry (ms)', 2000, 1000, 60000),
@@ -109,16 +109,27 @@ export default class Sony extends InstanceBase<Schema> {
 		this.session = undefined
 		this.config = config
 		const password = secrets?.password
-		if (
-			!config.host?.trim() ||
-			!config.username ||
-			!password ||
-			!/^SHA256:[A-Za-z0-9+/]{43}=?$/.test(config.fingerprint?.trim() ?? '')
-		) {
+		const body = (config.fingerprint ?? '')
+			.trim()
+			.replace(/^SHA256:/, '')
+			.replace(/=$/, '')
+		const invalid = Array.from(body).flatMap((char, index) => (/[A-Za-z0-9+/]/.test(char) ? [] : [index + 1]))
+		let reason = ''
+		if (!config.host?.trim()) reason = 'Enter camera address'
+		else if (!config.username?.trim()) reason = 'Enter camera username'
+		else if (!password) reason = 'Enter camera password'
+		else if (invalid.length)
+			reason =
+				'Invalid fingerprint characters at positions ' +
+				invalid.slice(0, 8).join(', ') +
+				' (excluding SHA256:). Retype using a Latin keyboard.'
+		else if (body.length !== 43) reason = 'Fingerprint requires 43 characters after SHA256:, received ' + body.length
+		if (reason) {
 			this.render()
-			this.updateStatus(InstanceStatus.BadConfig, 'Enter host, credentials and camera fingerprint')
+			this.updateStatus(InstanceStatus.BadConfig, reason)
 			return
 		}
+		config = { ...config, fingerprint: 'SHA256:' + body }
 		const opts = { ...config }
 		for (const field of this.getConfigFields())
 			if (field.type === 'number') {
