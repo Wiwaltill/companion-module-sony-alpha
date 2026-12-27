@@ -13,7 +13,7 @@
 | MacBook Wi-Fi off for 15 seconds during recording | Auto reconnect          | Yes                       | Controller tests           | Continuous recording, REC auto-restored    |
 | Movie destination                                 | D160                    | Implemented               | Decoder and feedback tests | Slot and remaining time followed selection |
 | Simultaneous movie destination                    | D160                    | Implemented               | Controller tests           | Both slots and shorter time confirmed      |
-| Thermal warnings                                  | Cross-model mappings    | Experimental              | Synthetic and controller   | Pending                                    |
+| Thermal warnings                                  | Cross-model mappings    | Experimental              | Synthetic and controller   | Warning confirmed on one ILCE-7M4          |
 | External power indication                         | ILCE-7M4 fallback       | Experimental              | Decoder and feedback tests | USB-C connect and disconnect passed        |
 | Two bodies                                        | Independent connections | Yes                       | Two clients                | Unknown                                    |
 | Battery                                           | D218 or 5001            | Conditional               | Decoder                    | Display matched at 91%                     |
