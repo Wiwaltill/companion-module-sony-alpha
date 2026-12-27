@@ -29,3 +29,5 @@ Added experimental movie routing with optional automatic remaining time selectio
 ## 0.1.0-dev.5
 
 Added a provisional ILCE-7M4 power fallback for paired USB-C observations. The operator confirmed that external_power switched to true with USB-C connected and false when disconnected on one ILCE-7M4. Other battery levels remain unverified. This test did not measure charging or power delivery.
+
+The operator confirmed that active_card_slot followed a manual change of movie destination from slot 1 to slot 2. Automatic remaining time selection and simultaneous recording still need separate checks.

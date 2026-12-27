@@ -9,7 +9,8 @@
 | Repeated Start and Stop                           | Module behavior         | Yes                       | Controller tests           | Passed at 3 s and in rapid bursts of three |
 | Disable and re-enable connection during recording | Module lifecycle        | Yes                       | Controller tests           | Continuous recording, REC restored         |
 | MacBook Wi-Fi off for 15 seconds during recording | Auto reconnect          | Yes                       | Controller tests           | Continuous recording, REC auto-restored    |
-| Movie destination and thermal warnings            | Cross-model mappings    | Experimental              | Synthetic and controller   | Pending                                    |
+| Movie destination                                 | D160                    | Implemented               | Decoder and feedback tests | Manual slot switch detected                |
+| Thermal warnings                                  | Cross-model mappings    | Experimental              | Synthetic and controller   | Pending                                    |
 | External power indication                         | ILCE-7M4 fallback       | Experimental              | Decoder and feedback tests | USB-C connect and disconnect passed        |
 | Two bodies                                        | Independent connections | Yes                       | Two clients                | Unknown                                    |
 | Battery                                           | D218 or 5001            | Conditional               | Decoder                    | Display matched at 91%                     |
