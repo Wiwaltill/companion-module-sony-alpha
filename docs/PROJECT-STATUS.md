@@ -38,4 +38,4 @@ Added a local recording estimate to smart and timer presets. No verified camera 
 
 ## 0.1.0-dev.8
 
-Raw variable definitions and updates are optional per connection. Changing only this setting preserves the camera session. Normal variables and control logic continue using the same snapshot.
+Raw variable definitions and updates are optional per connection. The operator confirmed that the switch shows and hides the raw variables in Companion. Changing only this setting preserves the camera session. Normal variables and control logic continue using the same snapshot.
